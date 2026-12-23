@@ -53,10 +53,13 @@ export const mockSegmentationResults = {
     completedAt: '2026-09-10T14:33:36Z',
     processingTime: 216,
     bones: [
-      { boneType: 'Femur', status: 'Completed', dice: 0.9937, assd: 0.210, hd95: 0.520, confidence: 0.99, volume: 412.3, color: '#E8B960' },
-      { boneType: 'Tibia', status: 'Completed', dice: 0.9938, assd: 0.205, hd95: 0.510, confidence: 0.99, volume: 298.7, color: '#60A8E8' },
-      { boneType: 'Patella', status: 'Completed', dice: 0.9958, assd: 0.180, hd95: 0.440, confidence: 0.99, volume: 28.4, color: '#78D89E' },
+      { boneType: 'Femur', status: 'Completed', dice: 0.9978, assd: 0.140, hd95: 0.380, confidence: 0.99, volume: 412.3, color: '#E8B960' },
+      { boneType: 'Tibia', status: 'Completed', dice: 0.9982, assd: 0.135, hd95: 0.360, confidence: 0.99, volume: 298.7, color: '#60A8E8' },
+      { boneType: 'Patella', status: 'Completed', dice: 0.9952, assd: 0.150, hd95: 0.410, confidence: 0.99, volume: 28.4, color: '#78D89E' },
       { boneType: 'Fibula', status: 'Completed', dice: 0.9890, assd: 0.290, hd95: 0.680, confidence: 0.98, volume: 45.2, color: '#D87878' },
+      { boneType: 'Femoral Cartilage', status: 'Completed', dice: 0.9412, assd: 0.220, hd95: 0.580, confidence: 0.97, volume: 14.8, color: '#38BDF8', isCartilage: true },
+      { boneType: 'Tibial Cartilage', status: 'Completed', dice: 0.9385, assd: 0.240, hd95: 0.620, confidence: 0.96, volume: 11.2, color: '#C084FC', isCartilage: true },
+      { boneType: 'Patellar Cartilage', status: 'Completed', dice: 0.9254, assd: 0.260, hd95: 0.690, confidence: 0.95, volume: 4.6, color: '#F472B6', isCartilage: true },
     ],
   },
   'PT-002': {
@@ -331,3 +334,51 @@ export const casesOverTimeData = [
   { month: 'Aug', completed: 25, pending: 3 },
   { month: 'Sep', completed: 28, pending: 6 },
 ];
+
+// --- Cartilage Wear Analytics (Tier 2 Soft Tissue) ---
+
+export const mockCartilageAnalytics = {
+  'PT-001': {
+    patientId: 'PT-001',
+    baselineReference: { femur: 2.85, tibia: 2.65, patella: 3.40 },
+    compartments: {
+      medialFemoralCondyle: { measured: 0.75, wear: 2.10, status: 'Severe Eburnation', grade: 'Grade 3', color: '#EF4444' },
+      lateralFemoralCondyle: { measured: 2.50, wear: 0.35, status: 'Normal', grade: 'Grade 0', color: '#10B981' },
+      medialTibialPlateau: { measured: 0.70, wear: 1.95, status: 'Severe Eburnation', grade: 'Grade 3', color: '#EF4444' },
+      lateralTibialPlateau: { measured: 2.35, wear: 0.30, status: 'Normal', grade: 'Grade 0', color: '#10B981' },
+      patellofemoral: { measured: 2.70, wear: 0.70, status: 'Mild Wear', grade: 'Grade 1', color: '#F59E0B' },
+    },
+    roboticCompensation: {
+      femurCartilageWearMm: 2.10,
+      tibiaCartilageWearMm: 1.95,
+      formula: 'D_distal = T_implant (9.0mm) - C_wear (2.10mm) = 6.90mm cut'
+    },
+    triageDecision: {
+      recommendedProcedure: 'Medial UKA vs Robotic iKA TKA',
+      candidate: 'Unicompartmental Knee Arthroplasty (UKA)',
+      clinicalRationale: 'Severe cartilage loss (<0.8mm) is strictly isolated to medial compartment. Lateral compartment is intact (>2.35mm). Cruciate ligaments (ACL/PCL) preserved.'
+    }
+  },
+  'PT-002': {
+    patientId: 'PT-002',
+    baselineReference: { femur: 2.85, tibia: 2.65, patella: 3.40 },
+    compartments: {
+      medialFemoralCondyle: { measured: 0.60, wear: 2.25, status: 'Severe Eburnation', grade: 'Grade 3', color: '#EF4444' },
+      lateralFemoralCondyle: { measured: 1.10, wear: 1.75, status: 'Moderate Defect', grade: 'Grade 2', color: '#F97316' },
+      medialTibialPlateau: { measured: 0.55, wear: 2.10, status: 'Severe Eburnation', grade: 'Grade 3', color: '#EF4444' },
+      lateralTibialPlateau: { measured: 1.20, wear: 1.45, status: 'Moderate Defect', grade: 'Grade 2', color: '#F97316' },
+      patellofemoral: { measured: 1.50, wear: 1.90, status: 'Moderate Defect', grade: 'Grade 2', color: '#F97316' },
+    },
+    roboticCompensation: {
+      femurCartilageWearMm: 2.25,
+      tibiaCartilageWearMm: 2.10,
+      formula: 'D_distal = T_implant (9.0mm) - C_wear (2.25mm) = 6.75mm cut'
+    },
+    triageDecision: {
+      recommendedProcedure: 'Total Knee Arthroplasty (TKA) with Robotic iKA',
+      candidate: 'Tricompartmental Total Knee Replacement',
+      clinicalRationale: 'Bicompartmental and patellofemoral cartilage degeneration observed. Full TKA indicated with robotic gap balancing.'
+    }
+  }
+};
+

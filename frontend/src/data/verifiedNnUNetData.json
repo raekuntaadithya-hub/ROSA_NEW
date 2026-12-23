@@ -1,0 +1,1333 @@
+{
+  "model": {
+    "model_name": "3D nnU-Net v2 (PlainConvUNet Fullres)",
+    "architecture": "6-Stage 3D Full-Resolution U-Net [32,64,128,256,320,320] with InstanceNorm3d & Deep Supervision",
+    "task": "5-Class Knee Bone & Articular Cartilage Volumetric MRI Segmentation (OAIZIB-CM 3D DESS)",
+    "dataset": "OAIZIB-CM v1.0 (Zenodo 14934086) \u2014 Subject-Clustered 380 Train / 24 Val / 103 Held-Out Test",
+    "patch_size": [
+      64,
+      160,
+      160
+    ],
+    "batch_size": 2,
+    "target_spacing_mm": [
+      0.7,
+      0.3646,
+      0.3646
+    ],
+    "epochs": 50,
+    "checkpoint_sha256": "071001a8df4948b85a2b79d5d7583d6205768b4ba8dbabb4b821f14c58a79867",
+    "splits_sha256": "8fa83ded9c90442a640f390bc80157bd0758047843a02c92c08a2db209ed06a4",
+    "class_names": [
+      "Background",
+      "Femur",
+      "Femoral Cartilage",
+      "Tibia",
+      "Medial Tibial Cartilage",
+      "Lateral Tibial Cartilage"
+    ],
+    "metrics": {
+      "val_24": {
+        "macro_foreground_dsc": {
+          "mean": 0.8823969291026073,
+          "std": 0.03754418585324841,
+          "ci_low": 0.8672480295849202,
+          "ci_high": 0.8964828272732784,
+          "n": 24
+        },
+        "per_class": {
+          "Femur": {
+            "dsc": {
+              "mean": 0.9252926539075693,
+              "std": 0.0931874903950954,
+              "ci_low": 0.8848143842429983,
+              "ci_high": 0.9577204797194143,
+              "n": 24
+            },
+            "iou": {
+              "mean": 0.8725828674948722,
+              "std": 0.14036060977617953,
+              "ci_low": 0.813182143104287,
+              "ci_high": 0.9224290463720815,
+              "n": 24
+            },
+            "hd95_mm": {
+              "mean": 27.16777132789083,
+              "std": 34.08181600491789,
+              "ci_low": 13.72198070157243,
+              "ci_high": 40.77974606778952,
+              "n": 24
+            },
+            "assd_mm": {
+              "mean": 5.830845737017341,
+              "std": 7.237840653243129,
+              "ci_low": 3.1437782148468005,
+              "ci_high": 8.807029081120556,
+              "n": 24
+            },
+            "volume_ratio": {
+              "mean": 1.138729221083028,
+              "std": 0.279051215582555,
+              "ci_low": 1.0466124413224849,
+              "ci_high": 1.262674549644627,
+              "n": 24
+            }
+          },
+          "Femoral Cartilage": {
+            "dsc": {
+              "mean": 0.8682421304457234,
+              "std": 0.02961749618048022,
+              "ci_low": 0.8565703296648906,
+              "ci_high": 0.8797852460487645,
+              "n": 24
+            },
+            "iou": {
+              "mean": 0.7683158627323317,
+              "std": 0.046006627968667925,
+              "ci_low": 0.7503113287721552,
+              "ci_high": 0.7863440384571501,
+              "n": 24
+            },
+            "hd95_mm": {
+              "mean": 1.066838231410802,
+              "std": 0.3268118888421379,
+              "ci_low": 0.9486913600679988,
+              "ci_high": 1.200387844903063,
+              "n": 24
+            },
+            "assd_mm": {
+              "mean": 0.4418074979911719,
+              "std": 0.24162688756590942,
+              "ci_low": 0.36278816317346163,
+              "ci_high": 0.5494074665215798,
+              "n": 24
+            },
+            "volume_ratio": {
+              "mean": 1.0063505338537808,
+              "std": 0.077324306920374,
+              "ci_low": 0.9759184354210454,
+              "ci_high": 1.0368593386780505,
+              "n": 24
+            }
+          },
+          "Tibia": {
+            "dsc": {
+              "mean": 0.9780021858365276,
+              "std": 0.009633367005591385,
+              "ci_low": 0.9739099361155585,
+              "ci_high": 0.9812951585200671,
+              "n": 24
+            },
+            "iou": {
+              "mean": 0.9571146354062937,
+              "std": 0.018078064029733033,
+              "ci_low": 0.9494483122208274,
+              "ci_high": 0.9633247274686506,
+              "n": 24
+            },
+            "hd95_mm": {
+              "mean": 12.276229615747981,
+              "std": 22.71095826870354,
+              "ci_low": 4.286601525643164,
+              "ci_high": 21.847357386110474,
+              "n": 24
+            },
+            "assd_mm": {
+              "mean": 2.61181684716507,
+              "std": 1.3228523866285375,
+              "ci_low": 2.1076971263208337,
+              "ci_high": 3.123598736462099,
+              "n": 24
+            },
+            "volume_ratio": {
+              "mean": 1.0028346965977697,
+              "std": 0.014136740417788216,
+              "ci_low": 0.9972419884486603,
+              "ci_high": 1.0083725993175126,
+              "n": 24
+            }
+          },
+          "Medial Tibial Cartilage": {
+            "dsc": {
+              "mean": 0.8005417540419687,
+              "std": 0.053845351220873944,
+              "ci_low": 0.7787750062510727,
+              "ci_high": 0.8206127480451753,
+              "n": 24
+            },
+            "iou": {
+              "mean": 0.6705648063303759,
+              "std": 0.0731964590782576,
+              "ci_low": 0.6412283949218968,
+              "ci_high": 0.6980816833502194,
+              "n": 24
+            },
+            "hd95_mm": {
+              "mean": 16.976236246170306,
+              "std": 33.26154147852928,
+              "ci_low": 5.622128456497314,
+              "ci_high": 31.240730755468384,
+              "n": 24
+            },
+            "assd_mm": {
+              "mean": 2.3677027232827927,
+              "std": 3.0802761570373587,
+              "ci_low": 1.2801226106340524,
+              "ci_high": 3.6649849913693267,
+              "n": 24
+            },
+            "volume_ratio": {
+              "mean": 1.070914742364905,
+              "std": 0.15551486033625997,
+              "ci_low": 1.0072459690444147,
+              "ci_high": 1.131806478537229,
+              "n": 24
+            }
+          },
+          "Lateral Tibial Cartilage": {
+            "dsc": {
+              "mean": 0.8399059212812476,
+              "std": 0.05144869787367646,
+              "ci_low": 0.8192613893590258,
+              "ci_high": 0.8591041483603266,
+              "n": 24
+            },
+            "iou": {
+              "mean": 0.727173783007054,
+              "std": 0.07478417410454902,
+              "ci_low": 0.6973861323812779,
+              "ci_high": 0.7554057270126482,
+              "n": 24
+            },
+            "hd95_mm": {
+              "mean": 11.057048151515204,
+              "std": 15.327499112064384,
+              "ci_low": 5.473584911389349,
+              "ci_high": 17.48851396505776,
+              "n": 24
+            },
+            "assd_mm": {
+              "mean": 1.5002820103730663,
+              "std": 1.389779332673054,
+              "ci_low": 0.9828902648193717,
+              "ci_high": 2.073126005903965,
+              "n": 24
+            },
+            "volume_ratio": {
+              "mean": 1.1048656581881648,
+              "std": 0.16510007159804058,
+              "ci_low": 1.0400489378721782,
+              "ci_high": 1.1700115214947384,
+              "n": 24
+            }
+          }
+        }
+      },
+      "test_103": {
+        "macro_foreground_dsc": {
+          "mean": 0.8738806482799981,
+          "std": 0.036103667507425254,
+          "ci_low": 0.8668174507302734,
+          "ci_high": 0.880721936163772,
+          "n": 103
+        },
+        "per_class": {
+          "Femur": {
+            "dsc": {
+              "mean": 0.893628472831711,
+              "std": 0.1121595352209477,
+              "ci_low": 0.872039592666639,
+              "ci_high": 0.914535453304671,
+              "n": 103
+            },
+            "iou": {
+              "mean": 0.8244683618555242,
+              "std": 0.16749064005247674,
+              "ci_low": 0.7926515146876308,
+              "ci_high": 0.8559811084703974,
+              "n": 103
+            },
+            "hd95_mm": {
+              "mean": 38.87752707760813,
+              "std": 34.06080623509465,
+              "ci_low": 32.24714166463104,
+              "ci_high": 45.38029703817582,
+              "n": 103
+            },
+            "assd_mm": {
+              "mean": 7.193038383609974,
+              "std": 6.7104947265546215,
+              "ci_low": 5.9050640541194515,
+              "ci_high": 8.466859743556862,
+              "n": 103
+            },
+            "volume_ratio": {
+              "mean": 1.2283431265974472,
+              "std": 0.341273000191171,
+              "ci_low": 1.166066259754733,
+              "ci_high": 1.2952297999894953,
+              "n": 103
+            }
+          },
+          "Femoral Cartilage": {
+            "dsc": {
+              "mean": 0.8633264845340626,
+              "std": 0.029960168842309474,
+              "ci_low": 0.8574037333825753,
+              "ci_high": 0.8689167605375918,
+              "n": 103
+            },
+            "iou": {
+              "mean": 0.7607037160265196,
+              "std": 0.04537498168496512,
+              "ci_low": 0.7517745571472141,
+              "ci_high": 0.7691746748884031,
+              "n": 103
+            },
+            "hd95_mm": {
+              "mean": 1.1175584958268432,
+              "std": 0.3151878944578162,
+              "ci_low": 1.058919674419729,
+              "ci_high": 1.179237203695289,
+              "n": 103
+            },
+            "assd_mm": {
+              "mean": 0.47365238722432706,
+              "std": 0.26773888600872686,
+              "ci_low": 0.4263385619014826,
+              "ci_high": 0.5273606677193952,
+              "n": 103
+            },
+            "volume_ratio": {
+              "mean": 1.0183724046164935,
+              "std": 0.06908447889939089,
+              "ci_low": 1.0052264539818607,
+              "ci_high": 1.0321883130048233,
+              "n": 103
+            }
+          },
+          "Tibia": {
+            "dsc": {
+              "mean": 0.9770866432440551,
+              "std": 0.008712091664276138,
+              "ci_low": 0.9753330643036494,
+              "ci_high": 0.978661605299043,
+              "n": 103
+            },
+            "iou": {
+              "mean": 0.9553373898690256,
+              "std": 0.01631454252785778,
+              "ci_low": 0.9520642576390659,
+              "ci_high": 0.958293135310683,
+              "n": 103
+            },
+            "hd95_mm": {
+              "mean": 17.028069255762848,
+              "std": 25.288134684140378,
+              "ci_low": 12.411064681480935,
+              "ci_high": 21.98467789644887,
+              "n": 103
+            },
+            "assd_mm": {
+              "mean": 2.9058342671862496,
+              "std": 1.7191662637949001,
+              "ci_low": 2.5942678746939727,
+              "ci_high": 3.2512962571633484,
+              "n": 103
+            },
+            "volume_ratio": {
+              "mean": 1.0070618388263362,
+              "std": 0.019693171135008337,
+              "ci_low": 1.0034438446777778,
+              "ci_high": 1.0109433569228328,
+              "n": 103
+            }
+          },
+          "Medial Tibial Cartilage": {
+            "dsc": {
+              "mean": 0.8067418798609357,
+              "std": 0.06000801971317766,
+              "ci_low": 0.7948674277958193,
+              "ci_high": 0.8180245073601999,
+              "n": 103
+            },
+            "iou": {
+              "mean": 0.6801591703891443,
+              "std": 0.08201013941963985,
+              "ci_low": 0.6640518282584191,
+              "ci_high": 0.6956812134002095,
+              "n": 103
+            },
+            "hd95_mm": {
+              "mean": 12.53966085168101,
+              "std": 25.904857640148514,
+              "ci_low": 7.815087362972217,
+              "ci_high": 17.864087113759947,
+              "n": 103
+            },
+            "assd_mm": {
+              "mean": 1.9850546637787183,
+              "std": 1.9793421668950333,
+              "ci_low": 1.6231442821964628,
+              "ci_high": 2.388127606052859,
+              "n": 103
+            },
+            "volume_ratio": {
+              "mean": 1.0452644508113502,
+              "std": 0.18410204745490552,
+              "ci_low": 1.010903241746231,
+              "ci_high": 1.0812026944416067,
+              "n": 103
+            }
+          },
+          "Lateral Tibial Cartilage": {
+            "dsc": {
+              "mean": 0.8286197609292261,
+              "std": 0.06021353344693328,
+              "ci_low": 0.8166297131352278,
+              "ci_high": 0.8398360062758163,
+              "n": 103
+            },
+            "iou": {
+              "mean": 0.7115383837880153,
+              "std": 0.08190974104384496,
+              "ci_low": 0.6953331001164531,
+              "ci_high": 0.7270423696837297,
+              "n": 103
+            },
+            "hd95_mm": {
+              "mean": 9.203285411479621,
+              "std": 15.196966980202808,
+              "ci_low": 6.432317125603236,
+              "ci_high": 12.309660861837683,
+              "n": 103
+            },
+            "assd_mm": {
+              "mean": 1.462865873640169,
+              "std": 1.40072031387157,
+              "ci_low": 1.2036959301716392,
+              "ci_high": 1.7398478120881242,
+              "n": 103
+            },
+            "volume_ratio": {
+              "mean": 1.097676710257812,
+              "std": 0.14669112099039433,
+              "ci_low": 1.069537929199556,
+              "ci_high": 1.1261247024866663,
+              "n": 103
+            }
+          }
+        }
+      }
+    },
+    "mesh_qa": {
+      "val_24": {
+        "num_cases": 24,
+        "per_structure": {
+          "Femur": {
+            "evaluated": 24,
+            "passed": 23,
+            "pass_rate_pct": 95.83,
+            "mean_rel_vol_error_pct": 0.0263,
+            "max_rel_vol_error_pct": 0.127,
+            "mean_outside_lcc_pct": 8.76
+          },
+          "Femoral Cartilage": {
+            "evaluated": 24,
+            "passed": 20,
+            "pass_rate_pct": 83.33,
+            "mean_rel_vol_error_pct": 0.202,
+            "max_rel_vol_error_pct": 0.2674,
+            "mean_outside_lcc_pct": 0.19
+          },
+          "Tibia": {
+            "evaluated": 24,
+            "passed": 24,
+            "pass_rate_pct": 100.0,
+            "mean_rel_vol_error_pct": 0.022,
+            "max_rel_vol_error_pct": 0.0426,
+            "mean_outside_lcc_pct": 0.78
+          },
+          "Medial Tibial Cartilage": {
+            "evaluated": 24,
+            "passed": 24,
+            "pass_rate_pct": 100.0,
+            "mean_rel_vol_error_pct": 0.6086,
+            "max_rel_vol_error_pct": 1.3033,
+            "mean_outside_lcc_pct": 2.98
+          },
+          "Lateral Tibial Cartilage": {
+            "evaluated": 24,
+            "passed": 21,
+            "pass_rate_pct": 87.5,
+            "mean_rel_vol_error_pct": 0.4195,
+            "max_rel_vol_error_pct": 0.7907,
+            "mean_outside_lcc_pct": 3.03
+          }
+        }
+      },
+      "test_103": null
+    },
+    "artifacts": {
+      "generalization_chart_url": "/models/nnunet-3d/fig_val24_vs_test103_dsc.png",
+      "test_boxplot_url": "/models/nnunet-3d/fig_test103_boxplot.png",
+      "qualitative_median_url": "/models/nnunet-3d/fig_qualitative_median_test.png",
+      "qualitative_best_url": "/models/nnunet-3d/fig_qualitative_best_test.png",
+      "reconstruction_3d_url": "/models/nnunet-3d/fig_3d_mesh_reconstruction.png"
+    }
+  },
+  "cohort": {
+    "val_24_summary": {
+      "macro_foreground_dsc": {
+        "mean": 0.8823969291026073,
+        "std": 0.03754418585324841,
+        "ci_low": 0.8672480295849202,
+        "ci_high": 0.8964828272732784,
+        "n": 24
+      },
+      "per_class": {
+        "Femur": {
+          "dsc": {
+            "mean": 0.9252926539075693,
+            "std": 0.0931874903950954,
+            "ci_low": 0.8848143842429983,
+            "ci_high": 0.9577204797194143,
+            "n": 24
+          },
+          "iou": {
+            "mean": 0.8725828674948722,
+            "std": 0.14036060977617953,
+            "ci_low": 0.813182143104287,
+            "ci_high": 0.9224290463720815,
+            "n": 24
+          },
+          "hd95_mm": {
+            "mean": 27.16777132789083,
+            "std": 34.08181600491789,
+            "ci_low": 13.72198070157243,
+            "ci_high": 40.77974606778952,
+            "n": 24
+          },
+          "assd_mm": {
+            "mean": 5.830845737017341,
+            "std": 7.237840653243129,
+            "ci_low": 3.1437782148468005,
+            "ci_high": 8.807029081120556,
+            "n": 24
+          },
+          "volume_ratio": {
+            "mean": 1.138729221083028,
+            "std": 0.279051215582555,
+            "ci_low": 1.0466124413224849,
+            "ci_high": 1.262674549644627,
+            "n": 24
+          }
+        },
+        "Femoral Cartilage": {
+          "dsc": {
+            "mean": 0.8682421304457234,
+            "std": 0.02961749618048022,
+            "ci_low": 0.8565703296648906,
+            "ci_high": 0.8797852460487645,
+            "n": 24
+          },
+          "iou": {
+            "mean": 0.7683158627323317,
+            "std": 0.046006627968667925,
+            "ci_low": 0.7503113287721552,
+            "ci_high": 0.7863440384571501,
+            "n": 24
+          },
+          "hd95_mm": {
+            "mean": 1.066838231410802,
+            "std": 0.3268118888421379,
+            "ci_low": 0.9486913600679988,
+            "ci_high": 1.200387844903063,
+            "n": 24
+          },
+          "assd_mm": {
+            "mean": 0.4418074979911719,
+            "std": 0.24162688756590942,
+            "ci_low": 0.36278816317346163,
+            "ci_high": 0.5494074665215798,
+            "n": 24
+          },
+          "volume_ratio": {
+            "mean": 1.0063505338537808,
+            "std": 0.077324306920374,
+            "ci_low": 0.9759184354210454,
+            "ci_high": 1.0368593386780505,
+            "n": 24
+          }
+        },
+        "Tibia": {
+          "dsc": {
+            "mean": 0.9780021858365276,
+            "std": 0.009633367005591385,
+            "ci_low": 0.9739099361155585,
+            "ci_high": 0.9812951585200671,
+            "n": 24
+          },
+          "iou": {
+            "mean": 0.9571146354062937,
+            "std": 0.018078064029733033,
+            "ci_low": 0.9494483122208274,
+            "ci_high": 0.9633247274686506,
+            "n": 24
+          },
+          "hd95_mm": {
+            "mean": 12.276229615747981,
+            "std": 22.71095826870354,
+            "ci_low": 4.286601525643164,
+            "ci_high": 21.847357386110474,
+            "n": 24
+          },
+          "assd_mm": {
+            "mean": 2.61181684716507,
+            "std": 1.3228523866285375,
+            "ci_low": 2.1076971263208337,
+            "ci_high": 3.123598736462099,
+            "n": 24
+          },
+          "volume_ratio": {
+            "mean": 1.0028346965977697,
+            "std": 0.014136740417788216,
+            "ci_low": 0.9972419884486603,
+            "ci_high": 1.0083725993175126,
+            "n": 24
+          }
+        },
+        "Medial Tibial Cartilage": {
+          "dsc": {
+            "mean": 0.8005417540419687,
+            "std": 0.053845351220873944,
+            "ci_low": 0.7787750062510727,
+            "ci_high": 0.8206127480451753,
+            "n": 24
+          },
+          "iou": {
+            "mean": 0.6705648063303759,
+            "std": 0.0731964590782576,
+            "ci_low": 0.6412283949218968,
+            "ci_high": 0.6980816833502194,
+            "n": 24
+          },
+          "hd95_mm": {
+            "mean": 16.976236246170306,
+            "std": 33.26154147852928,
+            "ci_low": 5.622128456497314,
+            "ci_high": 31.240730755468384,
+            "n": 24
+          },
+          "assd_mm": {
+            "mean": 2.3677027232827927,
+            "std": 3.0802761570373587,
+            "ci_low": 1.2801226106340524,
+            "ci_high": 3.6649849913693267,
+            "n": 24
+          },
+          "volume_ratio": {
+            "mean": 1.070914742364905,
+            "std": 0.15551486033625997,
+            "ci_low": 1.0072459690444147,
+            "ci_high": 1.131806478537229,
+            "n": 24
+          }
+        },
+        "Lateral Tibial Cartilage": {
+          "dsc": {
+            "mean": 0.8399059212812476,
+            "std": 0.05144869787367646,
+            "ci_low": 0.8192613893590258,
+            "ci_high": 0.8591041483603266,
+            "n": 24
+          },
+          "iou": {
+            "mean": 0.727173783007054,
+            "std": 0.07478417410454902,
+            "ci_low": 0.6973861323812779,
+            "ci_high": 0.7554057270126482,
+            "n": 24
+          },
+          "hd95_mm": {
+            "mean": 11.057048151515204,
+            "std": 15.327499112064384,
+            "ci_low": 5.473584911389349,
+            "ci_high": 17.48851396505776,
+            "n": 24
+          },
+          "assd_mm": {
+            "mean": 1.5002820103730663,
+            "std": 1.389779332673054,
+            "ci_low": 0.9828902648193717,
+            "ci_high": 2.073126005903965,
+            "n": 24
+          },
+          "volume_ratio": {
+            "mean": 1.1048656581881648,
+            "std": 0.16510007159804058,
+            "ci_low": 1.0400489378721782,
+            "ci_high": 1.1700115214947384,
+            "n": 24
+          }
+        }
+      }
+    },
+    "test_103_summary": {
+      "macro_foreground_dsc": {
+        "mean": 0.8738806482799981,
+        "std": 0.036103667507425254,
+        "ci_low": 0.8668174507302734,
+        "ci_high": 0.880721936163772,
+        "n": 103
+      },
+      "per_class": {
+        "Femur": {
+          "dsc": {
+            "mean": 0.893628472831711,
+            "std": 0.1121595352209477,
+            "ci_low": 0.872039592666639,
+            "ci_high": 0.914535453304671,
+            "n": 103
+          },
+          "iou": {
+            "mean": 0.8244683618555242,
+            "std": 0.16749064005247674,
+            "ci_low": 0.7926515146876308,
+            "ci_high": 0.8559811084703974,
+            "n": 103
+          },
+          "hd95_mm": {
+            "mean": 38.87752707760813,
+            "std": 34.06080623509465,
+            "ci_low": 32.24714166463104,
+            "ci_high": 45.38029703817582,
+            "n": 103
+          },
+          "assd_mm": {
+            "mean": 7.193038383609974,
+            "std": 6.7104947265546215,
+            "ci_low": 5.9050640541194515,
+            "ci_high": 8.466859743556862,
+            "n": 103
+          },
+          "volume_ratio": {
+            "mean": 1.2283431265974472,
+            "std": 0.341273000191171,
+            "ci_low": 1.166066259754733,
+            "ci_high": 1.2952297999894953,
+            "n": 103
+          }
+        },
+        "Femoral Cartilage": {
+          "dsc": {
+            "mean": 0.8633264845340626,
+            "std": 0.029960168842309474,
+            "ci_low": 0.8574037333825753,
+            "ci_high": 0.8689167605375918,
+            "n": 103
+          },
+          "iou": {
+            "mean": 0.7607037160265196,
+            "std": 0.04537498168496512,
+            "ci_low": 0.7517745571472141,
+            "ci_high": 0.7691746748884031,
+            "n": 103
+          },
+          "hd95_mm": {
+            "mean": 1.1175584958268432,
+            "std": 0.3151878944578162,
+            "ci_low": 1.058919674419729,
+            "ci_high": 1.179237203695289,
+            "n": 103
+          },
+          "assd_mm": {
+            "mean": 0.47365238722432706,
+            "std": 0.26773888600872686,
+            "ci_low": 0.4263385619014826,
+            "ci_high": 0.5273606677193952,
+            "n": 103
+          },
+          "volume_ratio": {
+            "mean": 1.0183724046164935,
+            "std": 0.06908447889939089,
+            "ci_low": 1.0052264539818607,
+            "ci_high": 1.0321883130048233,
+            "n": 103
+          }
+        },
+        "Tibia": {
+          "dsc": {
+            "mean": 0.9770866432440551,
+            "std": 0.008712091664276138,
+            "ci_low": 0.9753330643036494,
+            "ci_high": 0.978661605299043,
+            "n": 103
+          },
+          "iou": {
+            "mean": 0.9553373898690256,
+            "std": 0.01631454252785778,
+            "ci_low": 0.9520642576390659,
+            "ci_high": 0.958293135310683,
+            "n": 103
+          },
+          "hd95_mm": {
+            "mean": 17.028069255762848,
+            "std": 25.288134684140378,
+            "ci_low": 12.411064681480935,
+            "ci_high": 21.98467789644887,
+            "n": 103
+          },
+          "assd_mm": {
+            "mean": 2.9058342671862496,
+            "std": 1.7191662637949001,
+            "ci_low": 2.5942678746939727,
+            "ci_high": 3.2512962571633484,
+            "n": 103
+          },
+          "volume_ratio": {
+            "mean": 1.0070618388263362,
+            "std": 0.019693171135008337,
+            "ci_low": 1.0034438446777778,
+            "ci_high": 1.0109433569228328,
+            "n": 103
+          }
+        },
+        "Medial Tibial Cartilage": {
+          "dsc": {
+            "mean": 0.8067418798609357,
+            "std": 0.06000801971317766,
+            "ci_low": 0.7948674277958193,
+            "ci_high": 0.8180245073601999,
+            "n": 103
+          },
+          "iou": {
+            "mean": 0.6801591703891443,
+            "std": 0.08201013941963985,
+            "ci_low": 0.6640518282584191,
+            "ci_high": 0.6956812134002095,
+            "n": 103
+          },
+          "hd95_mm": {
+            "mean": 12.53966085168101,
+            "std": 25.904857640148514,
+            "ci_low": 7.815087362972217,
+            "ci_high": 17.864087113759947,
+            "n": 103
+          },
+          "assd_mm": {
+            "mean": 1.9850546637787183,
+            "std": 1.9793421668950333,
+            "ci_low": 1.6231442821964628,
+            "ci_high": 2.388127606052859,
+            "n": 103
+          },
+          "volume_ratio": {
+            "mean": 1.0452644508113502,
+            "std": 0.18410204745490552,
+            "ci_low": 1.010903241746231,
+            "ci_high": 1.0812026944416067,
+            "n": 103
+          }
+        },
+        "Lateral Tibial Cartilage": {
+          "dsc": {
+            "mean": 0.8286197609292261,
+            "std": 0.06021353344693328,
+            "ci_low": 0.8166297131352278,
+            "ci_high": 0.8398360062758163,
+            "n": 103
+          },
+          "iou": {
+            "mean": 0.7115383837880153,
+            "std": 0.08190974104384496,
+            "ci_low": 0.6953331001164531,
+            "ci_high": 0.7270423696837297,
+            "n": 103
+          },
+          "hd95_mm": {
+            "mean": 9.203285411479621,
+            "std": 15.196966980202808,
+            "ci_low": 6.432317125603236,
+            "ci_high": 12.309660861837683,
+            "n": 103
+          },
+          "assd_mm": {
+            "mean": 1.462865873640169,
+            "std": 1.40072031387157,
+            "ci_low": 1.2036959301716392,
+            "ci_high": 1.7398478120881242,
+            "n": 103
+          },
+          "volume_ratio": {
+            "mean": 1.097676710257812,
+            "std": 0.14669112099039433,
+            "ci_low": 1.069537929199556,
+            "ci_high": 1.1261247024866663,
+            "n": 103
+          }
+        }
+      }
+    },
+    "mesh_qa_val24_summary": {
+      "num_cases": 24,
+      "per_structure": {
+        "Femur": {
+          "evaluated": 24,
+          "passed": 23,
+          "pass_rate_pct": 95.83,
+          "mean_rel_vol_error_pct": 0.0263,
+          "max_rel_vol_error_pct": 0.127,
+          "mean_outside_lcc_pct": 8.76
+        },
+        "Femoral Cartilage": {
+          "evaluated": 24,
+          "passed": 20,
+          "pass_rate_pct": 83.33,
+          "mean_rel_vol_error_pct": 0.202,
+          "max_rel_vol_error_pct": 0.2674,
+          "mean_outside_lcc_pct": 0.19
+        },
+        "Tibia": {
+          "evaluated": 24,
+          "passed": 24,
+          "pass_rate_pct": 100.0,
+          "mean_rel_vol_error_pct": 0.022,
+          "max_rel_vol_error_pct": 0.0426,
+          "mean_outside_lcc_pct": 0.78
+        },
+        "Medial Tibial Cartilage": {
+          "evaluated": 24,
+          "passed": 24,
+          "pass_rate_pct": 100.0,
+          "mean_rel_vol_error_pct": 0.6086,
+          "max_rel_vol_error_pct": 1.3033,
+          "mean_outside_lcc_pct": 2.98
+        },
+        "Lateral Tibial Cartilage": {
+          "evaluated": 24,
+          "passed": 21,
+          "pass_rate_pct": 87.5,
+          "mean_rel_vol_error_pct": 0.4195,
+          "max_rel_vol_error_pct": 0.7907,
+          "mean_outside_lcc_pct": 3.03
+        }
+      }
+    },
+    "mesh_qa_test103_summary": null,
+    "cases": [
+      {
+        "case_id": "oaizib_407",
+        "role": "Held-Out Median Test Case (n=103)",
+        "cohort": "test_103",
+        "macro_foreground_dsc": 0.877,
+        "structures": [
+          {
+            "name": "Femur",
+            "slug": "femur",
+            "color": "#E8B960",
+            "lcc_stl_url": "/meshes/verified_oaizib/oaizib_407/oaizib_407_femur_lcc.stl",
+            "raw_stl_url": "/meshes/verified_oaizib/oaizib_407/oaizib_407_femur_raw.stl",
+            "dsc": 0.9746,
+            "hd95_mm": 60.006,
+            "mesh_volume_mm3": null,
+            "surface_area_mm2": null,
+            "relative_volume_error_pct": null,
+            "outside_lcc_voxel_pct": null,
+            "euler_characteristic": null,
+            "is_watertight": null,
+            "non_manifold_edges": null,
+            "qa_status": null,
+            "lcc_mesh_volume_mm3": null,
+            "lcc_surface_area_mm2": null
+          },
+          {
+            "name": "Femoral Cartilage",
+            "slug": "femoral_cartilage",
+            "color": "#38BDF8",
+            "lcc_stl_url": "/meshes/verified_oaizib/oaizib_407/oaizib_407_femoral_cartilage_lcc.stl",
+            "raw_stl_url": "/meshes/verified_oaizib/oaizib_407/oaizib_407_femoral_cartilage_raw.stl",
+            "dsc": 0.8568,
+            "hd95_mm": 1.299,
+            "mesh_volume_mm3": null,
+            "surface_area_mm2": null,
+            "relative_volume_error_pct": null,
+            "outside_lcc_voxel_pct": null,
+            "euler_characteristic": null,
+            "is_watertight": null,
+            "non_manifold_edges": null,
+            "qa_status": null,
+            "lcc_mesh_volume_mm3": null,
+            "lcc_surface_area_mm2": null
+          },
+          {
+            "name": "Tibia",
+            "slug": "tibia",
+            "color": "#60A8E8",
+            "lcc_stl_url": "/meshes/verified_oaizib/oaizib_407/oaizib_407_tibia_lcc.stl",
+            "raw_stl_url": "/meshes/verified_oaizib/oaizib_407/oaizib_407_tibia_raw.stl",
+            "dsc": 0.9795,
+            "hd95_mm": 1.579,
+            "mesh_volume_mm3": null,
+            "surface_area_mm2": null,
+            "relative_volume_error_pct": null,
+            "outside_lcc_voxel_pct": null,
+            "euler_characteristic": null,
+            "is_watertight": null,
+            "non_manifold_edges": null,
+            "qa_status": null,
+            "lcc_mesh_volume_mm3": null,
+            "lcc_surface_area_mm2": null
+          },
+          {
+            "name": "Medial Tibial Cartilage",
+            "slug": "medial_tibial_cartilage",
+            "color": "#A855F7",
+            "lcc_stl_url": "/meshes/verified_oaizib/oaizib_407/oaizib_407_medial_tibial_cartilage_lcc.stl",
+            "raw_stl_url": "/meshes/verified_oaizib/oaizib_407/oaizib_407_medial_tibial_cartilage_raw.stl",
+            "dsc": 0.7377,
+            "hd95_mm": 1.299,
+            "mesh_volume_mm3": null,
+            "surface_area_mm2": null,
+            "relative_volume_error_pct": null,
+            "outside_lcc_voxel_pct": null,
+            "euler_characteristic": null,
+            "is_watertight": null,
+            "non_manifold_edges": null,
+            "qa_status": null,
+            "lcc_mesh_volume_mm3": null,
+            "lcc_surface_area_mm2": null
+          },
+          {
+            "name": "Lateral Tibial Cartilage",
+            "slug": "lateral_tibial_cartilage",
+            "color": "#F43F5E",
+            "lcc_stl_url": "/meshes/verified_oaizib/oaizib_407/oaizib_407_lateral_tibial_cartilage_lcc.stl",
+            "raw_stl_url": "/meshes/verified_oaizib/oaizib_407/oaizib_407_lateral_tibial_cartilage_raw.stl",
+            "dsc": 0.8366,
+            "hd95_mm": 1.299,
+            "mesh_volume_mm3": null,
+            "surface_area_mm2": null,
+            "relative_volume_error_pct": null,
+            "outside_lcc_voxel_pct": null,
+            "euler_characteristic": null,
+            "is_watertight": null,
+            "non_manifold_edges": null,
+            "qa_status": null,
+            "lcc_mesh_volume_mm3": null,
+            "lcc_surface_area_mm2": null
+          }
+        ]
+      },
+      {
+        "case_id": "oaizib_446",
+        "role": "Held-Out Best Test Case (n=103)",
+        "cohort": "test_103",
+        "macro_foreground_dsc": 0.9366,
+        "structures": [
+          {
+            "name": "Femur",
+            "slug": "femur",
+            "color": "#E8B960",
+            "lcc_stl_url": "/meshes/verified_oaizib/oaizib_446/oaizib_446_femur_lcc.stl",
+            "raw_stl_url": "/meshes/verified_oaizib/oaizib_446/oaizib_446_femur_raw.stl",
+            "dsc": 0.9815,
+            "hd95_mm": 1.094,
+            "mesh_volume_mm3": null,
+            "surface_area_mm2": null,
+            "relative_volume_error_pct": null,
+            "outside_lcc_voxel_pct": null,
+            "euler_characteristic": null,
+            "is_watertight": null,
+            "non_manifold_edges": null,
+            "qa_status": null,
+            "lcc_mesh_volume_mm3": null,
+            "lcc_surface_area_mm2": null
+          },
+          {
+            "name": "Femoral Cartilage",
+            "slug": "femoral_cartilage",
+            "color": "#38BDF8",
+            "lcc_stl_url": "/meshes/verified_oaizib/oaizib_446/oaizib_446_femoral_cartilage_lcc.stl",
+            "raw_stl_url": "/meshes/verified_oaizib/oaizib_446/oaizib_446_femoral_cartilage_raw.stl",
+            "dsc": 0.9104,
+            "hd95_mm": 0.729,
+            "mesh_volume_mm3": null,
+            "surface_area_mm2": null,
+            "relative_volume_error_pct": null,
+            "outside_lcc_voxel_pct": null,
+            "euler_characteristic": null,
+            "is_watertight": null,
+            "non_manifold_edges": null,
+            "qa_status": null,
+            "lcc_mesh_volume_mm3": null,
+            "lcc_surface_area_mm2": null
+          },
+          {
+            "name": "Tibia",
+            "slug": "tibia",
+            "color": "#60A8E8",
+            "lcc_stl_url": "/meshes/verified_oaizib/oaizib_446/oaizib_446_tibia_lcc.stl",
+            "raw_stl_url": "/meshes/verified_oaizib/oaizib_446/oaizib_446_tibia_raw.stl",
+            "dsc": 0.9852,
+            "hd95_mm": 1.246,
+            "mesh_volume_mm3": null,
+            "surface_area_mm2": null,
+            "relative_volume_error_pct": null,
+            "outside_lcc_voxel_pct": null,
+            "euler_characteristic": null,
+            "is_watertight": null,
+            "non_manifold_edges": null,
+            "qa_status": null,
+            "lcc_mesh_volume_mm3": null,
+            "lcc_surface_area_mm2": null
+          },
+          {
+            "name": "Medial Tibial Cartilage",
+            "slug": "medial_tibial_cartilage",
+            "color": "#A855F7",
+            "lcc_stl_url": "/meshes/verified_oaizib/oaizib_446/oaizib_446_medial_tibial_cartilage_lcc.stl",
+            "raw_stl_url": "/meshes/verified_oaizib/oaizib_446/oaizib_446_medial_tibial_cartilage_raw.stl",
+            "dsc": 0.9161,
+            "hd95_mm": 0.729,
+            "mesh_volume_mm3": null,
+            "surface_area_mm2": null,
+            "relative_volume_error_pct": null,
+            "outside_lcc_voxel_pct": null,
+            "euler_characteristic": null,
+            "is_watertight": null,
+            "non_manifold_edges": null,
+            "qa_status": null,
+            "lcc_mesh_volume_mm3": null,
+            "lcc_surface_area_mm2": null
+          },
+          {
+            "name": "Lateral Tibial Cartilage",
+            "slug": "lateral_tibial_cartilage",
+            "color": "#F43F5E",
+            "lcc_stl_url": "/meshes/verified_oaizib/oaizib_446/oaizib_446_lateral_tibial_cartilage_lcc.stl",
+            "raw_stl_url": "/meshes/verified_oaizib/oaizib_446/oaizib_446_lateral_tibial_cartilage_raw.stl",
+            "dsc": 0.8896,
+            "hd95_mm": 0.869,
+            "mesh_volume_mm3": null,
+            "surface_area_mm2": null,
+            "relative_volume_error_pct": null,
+            "outside_lcc_voxel_pct": null,
+            "euler_characteristic": null,
+            "is_watertight": null,
+            "non_manifold_edges": null,
+            "qa_status": null,
+            "lcc_mesh_volume_mm3": null,
+            "lcc_surface_area_mm2": null
+          }
+        ]
+      },
+      {
+        "case_id": "oaizib_204",
+        "role": "Clean Validation Case (5/5 Raw QA Pass)",
+        "cohort": "val_24",
+        "macro_foreground_dsc": 0.9203,
+        "structures": [
+          {
+            "name": "Femur",
+            "slug": "femur",
+            "color": "#E8B960",
+            "lcc_stl_url": "/meshes/verified_oaizib/oaizib_204/oaizib_204_femur_lcc.stl",
+            "raw_stl_url": "/meshes/verified_oaizib/oaizib_204/oaizib_204_femur_raw.stl",
+            "dsc": 0.9855,
+            "hd95_mm": 0.729,
+            "mesh_volume_mm3": 205940.327,
+            "surface_area_mm2": 24414.483,
+            "relative_volume_error_pct": 0.0098,
+            "outside_lcc_voxel_pct": 0.0,
+            "euler_characteristic": 2,
+            "is_watertight": true,
+            "non_manifold_edges": 0,
+            "qa_status": "PASS",
+            "lcc_mesh_volume_mm3": 205940.327,
+            "lcc_surface_area_mm2": 24414.483
+          },
+          {
+            "name": "Femoral Cartilage",
+            "slug": "femoral_cartilage",
+            "color": "#38BDF8",
+            "lcc_stl_url": "/meshes/verified_oaizib/oaizib_204/oaizib_204_femoral_cartilage_lcc.stl",
+            "raw_stl_url": "/meshes/verified_oaizib/oaizib_204/oaizib_204_femoral_cartilage_raw.stl",
+            "dsc": 0.8817,
+            "hd95_mm": 0.869,
+            "mesh_volume_mm3": 15766.934,
+            "surface_area_mm2": 13929.078,
+            "relative_volume_error_pct": 0.1729,
+            "outside_lcc_voxel_pct": 0.07,
+            "euler_characteristic": -46,
+            "is_watertight": true,
+            "non_manifold_edges": 0,
+            "qa_status": "PASS",
+            "lcc_mesh_volume_mm3": 15756.963,
+            "lcc_surface_area_mm2": 13858.555
+          },
+          {
+            "name": "Tibia",
+            "slug": "tibia",
+            "color": "#60A8E8",
+            "lcc_stl_url": "/meshes/verified_oaizib/oaizib_204/oaizib_204_tibia_lcc.stl",
+            "raw_stl_url": "/meshes/verified_oaizib/oaizib_204/oaizib_204_tibia_raw.stl",
+            "dsc": 0.987,
+            "hd95_mm": 1.011,
+            "mesh_volume_mm3": 144264.189,
+            "surface_area_mm2": 19020.308,
+            "relative_volume_error_pct": 0.0178,
+            "outside_lcc_voxel_pct": 0.35,
+            "euler_characteristic": 10,
+            "is_watertight": true,
+            "non_manifold_edges": 0,
+            "qa_status": "PASS",
+            "lcc_mesh_volume_mm3": 143775.111,
+            "lcc_surface_area_mm2": 17931.353
+          },
+          {
+            "name": "Medial Tibial Cartilage",
+            "slug": "medial_tibial_cartilage",
+            "color": "#A855F7",
+            "lcc_stl_url": "/meshes/verified_oaizib/oaizib_204/oaizib_204_medial_tibial_cartilage_lcc.stl",
+            "raw_stl_url": "/meshes/verified_oaizib/oaizib_204/oaizib_204_medial_tibial_cartilage_raw.stl",
+            "dsc": 0.8622,
+            "hd95_mm": 1.031,
+            "mesh_volume_mm3": 2080.003,
+            "surface_area_mm2": 2627.222,
+            "relative_volume_error_pct": 0.4326,
+            "outside_lcc_voxel_pct": 0.1,
+            "euler_characteristic": -8,
+            "is_watertight": true,
+            "non_manifold_edges": 0,
+            "qa_status": "PASS",
+            "lcc_mesh_volume_mm3": 2078.359,
+            "lcc_surface_area_mm2": 2614.935
+          },
+          {
+            "name": "Lateral Tibial Cartilage",
+            "slug": "lateral_tibial_cartilage",
+            "color": "#F43F5E",
+            "lcc_stl_url": "/meshes/verified_oaizib/oaizib_204/oaizib_204_lateral_tibial_cartilage_lcc.stl",
+            "raw_stl_url": "/meshes/verified_oaizib/oaizib_204/oaizib_204_lateral_tibial_cartilage_raw.stl",
+            "dsc": 0.8852,
+            "hd95_mm": 19.901,
+            "mesh_volume_mm3": 3507.848,
+            "surface_area_mm2": 3301.728,
+            "relative_volume_error_pct": 0.3103,
+            "outside_lcc_voxel_pct": 4.69,
+            "euler_characteristic": 2,
+            "is_watertight": true,
+            "non_manifold_edges": 0,
+            "qa_status": "PASS",
+            "lcc_mesh_volume_mm3": 3346.578,
+            "lcc_surface_area_mm2": 2902.73
+          }
+        ]
+      },
+      {
+        "case_id": "oaizib_034",
+        "role": "Validation Raw vs. LCC Comparison (15.5% Outside-LCC)",
+        "cohort": "val_24",
+        "macro_foreground_dsc": 0.8801,
+        "structures": [
+          {
+            "name": "Femur",
+            "slug": "femur",
+            "color": "#E8B960",
+            "lcc_stl_url": "/meshes/verified_oaizib/oaizib_034/oaizib_034_femur_lcc.stl",
+            "raw_stl_url": "/meshes/verified_oaizib/oaizib_034/oaizib_034_femur_raw.stl",
+            "dsc": 0.8938,
+            "hd95_mm": 69.925,
+            "mesh_volume_mm3": 208369.824,
+            "surface_area_mm2": 51405.399,
+            "relative_volume_error_pct": 0.127,
+            "outside_lcc_voxel_pct": 15.49,
+            "euler_characteristic": -268,
+            "is_watertight": true,
+            "non_manifold_edges": 0,
+            "qa_status": "PASS",
+            "lcc_mesh_volume_mm3": 176295.932,
+            "lcc_surface_area_mm2": 22747.066
+          },
+          {
+            "name": "Femoral Cartilage",
+            "slug": "femoral_cartilage",
+            "color": "#38BDF8",
+            "lcc_stl_url": "/meshes/verified_oaizib/oaizib_034/oaizib_034_femoral_cartilage_lcc.stl",
+            "raw_stl_url": "/meshes/verified_oaizib/oaizib_034/oaizib_034_femoral_cartilage_raw.stl",
+            "dsc": 0.8647,
+            "hd95_mm": 1.011,
+            "mesh_volume_mm3": 14239.644,
+            "surface_area_mm2": 13307.585,
+            "relative_volume_error_pct": 0.1964,
+            "outside_lcc_voxel_pct": 0.15,
+            "euler_characteristic": -94,
+            "is_watertight": false,
+            "non_manifold_edges": 6,
+            "qa_status": "FAIL",
+            "lcc_mesh_volume_mm3": 14219.729,
+            "lcc_surface_area_mm2": 13223.197
+          },
+          {
+            "name": "Tibia",
+            "slug": "tibia",
+            "color": "#60A8E8",
+            "lcc_stl_url": "/meshes/verified_oaizib/oaizib_034/oaizib_034_tibia_lcc.stl",
+            "raw_stl_url": "/meshes/verified_oaizib/oaizib_034/oaizib_034_tibia_raw.stl",
+            "dsc": 0.9859,
+            "hd95_mm": 1.075,
+            "mesh_volume_mm3": 121286.629,
+            "surface_area_mm2": 17737.072,
+            "relative_volume_error_pct": 0.0253,
+            "outside_lcc_voxel_pct": 0.45,
+            "euler_characteristic": 26,
+            "is_watertight": true,
+            "non_manifold_edges": 0,
+            "qa_status": "PASS",
+            "lcc_mesh_volume_mm3": 120751.459,
+            "lcc_surface_area_mm2": 16135.864
+          },
+          {
+            "name": "Medial Tibial Cartilage",
+            "slug": "medial_tibial_cartilage",
+            "color": "#A855F7",
+            "lcc_stl_url": "/meshes/verified_oaizib/oaizib_034/oaizib_034_medial_tibial_cartilage_lcc.stl",
+            "raw_stl_url": "/meshes/verified_oaizib/oaizib_034/oaizib_034_medial_tibial_cartilage_raw.stl",
+            "dsc": 0.7802,
+            "hd95_mm": 86.363,
+            "mesh_volume_mm3": 2326.106,
+            "surface_area_mm2": 3344.988,
+            "relative_volume_error_pct": 0.8217,
+            "outside_lcc_voxel_pct": 5.89,
+            "euler_characteristic": 14,
+            "is_watertight": true,
+            "non_manifold_edges": 0,
+            "qa_status": "PASS",
+            "lcc_mesh_volume_mm3": 2199.643,
+            "lcc_surface_area_mm2": 2550.387
+          },
+          {
+            "name": "Lateral Tibial Cartilage",
+            "slug": "lateral_tibial_cartilage",
+            "color": "#F43F5E",
+            "lcc_stl_url": "/meshes/verified_oaizib/oaizib_034/oaizib_034_lateral_tibial_cartilage_lcc.stl",
+            "raw_stl_url": "/meshes/verified_oaizib/oaizib_034/oaizib_034_lateral_tibial_cartilage_raw.stl",
+            "dsc": 0.876,
+            "hd95_mm": 1.011,
+            "mesh_volume_mm3": 2512.797,
+            "surface_area_mm2": 2712.417,
+            "relative_volume_error_pct": 0.2904,
+            "outside_lcc_voxel_pct": 0.0,
+            "euler_characteristic": -8,
+            "is_watertight": true,
+            "non_manifold_edges": 0,
+            "qa_status": "PASS",
+            "lcc_mesh_volume_mm3": 2512.797,
+            "lcc_surface_area_mm2": 2712.417
+          }
+        ]
+      }
+    ]
+  }
+}

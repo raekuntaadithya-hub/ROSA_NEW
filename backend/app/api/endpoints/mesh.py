@@ -110,3 +110,25 @@ def export_surgical_mesh(patient_id: str, bone: str, db: Session = Depends(get_d
         filename=f"ClinicalAtlas_{patient_id}_{bone.upper()}.stl",
         headers=headers
     )
+
+
+@router.get("/oaizib/cases", summary="List verified OAIZIB-CM 3D nnU-Net v2 reconstructions and Trimesh QA")
+def list_verified_oaizib_meshes():
+    from backend.app.services.model_registry import ModelRegistryService
+    return ModelRegistryService.get_verified_cohort_cases()
+
+
+@router.get("/oaizib/stl/{case_id}/{structure}/{variant}", summary="Serve verified OAIZIB-CM binary STL reconstruction")
+def get_verified_oaizib_stl(case_id: str, structure: str, variant: str = "lcc"):
+    if variant not in ("lcc", "raw"):
+        raise HTTPException(status_code=400, detail="variant must be 'lcc' or 'raw'")
+    safe_case = os.path.basename(case_id)
+    safe_struct = os.path.basename(structure)
+    stl_path = settings.VERIFIED_MESH_DIR / safe_case / f"{safe_case}_{safe_struct}_{variant}.stl"
+    if not stl_path.exists():
+        raise HTTPException(status_code=404, detail=f"Verified STL not found: {stl_path.name}")
+    return FileResponse(
+        path=stl_path,
+        media_type="model/stl",
+        filename=stl_path.name,
+    )

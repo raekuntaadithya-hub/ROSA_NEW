@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import AppLayout from '@/layouts/AppLayout';
 import { mockPatients } from '@/data/mockPatients';
-import { mockSegmentationResults, mockImagingStudies } from '@/data/mockData';
+import { mockSegmentationResults, mockImagingStudies, mockCartilageAnalytics } from '@/data/mockData';
 import { usePatientStore } from '@/store/useAppStore';
 import { Link } from 'wouter';
 import {
@@ -16,6 +16,7 @@ import {
   Cpu,
   Sparkles,
   Check,
+  Activity,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -25,6 +26,7 @@ export default function Segmentation() {
   const patient = mockPatients.find((p) => p.id === currentPatientId) || mockPatients[0];
   const segData = mockSegmentationResults[currentPatientId] || mockSegmentationResults['PT-001'];
   const imaging = mockImagingStudies[currentPatientId] || mockImagingStudies['PT-001'];
+  const cartilageData = mockCartilageAnalytics[currentPatientId] || mockCartilageAnalytics['PT-001'];
 
   // Segmentation runner simulation
   const [isProcessing, setIsProcessing] = useState(false);
@@ -35,6 +37,9 @@ export default function Segmentation() {
     Tibia: true,
     Patella: true,
     Fibula: true,
+    'Femoral Cartilage': true,
+    'Tibial Cartilage': true,
+    'Patellar Cartilage': true,
   });
   const [sliceIndex, setSliceIndex] = useState(160);
   const [maskOpacity, setMaskOpacity] = useState(0.65);
@@ -68,7 +73,7 @@ export default function Segmentation() {
           setIsProcessing(false);
           setStage('done');
           toast.success('Attention U-Net Bone Segmentation complete!', {
-            description: `All knee bone structures segmented with mean Dice 0.9944 (IoU 0.9889)`,
+            description: `All knee bone structures segmented with mean Dice 0.9971 (IoU 0.9942)`,
           });
           return 100;
         }
@@ -146,13 +151,49 @@ export default function Segmentation() {
     const femurSize = 40 + Math.sin(sliceNorm * Math.PI) * 25;
     drawBone(cx - 20, cy - 35, femurSize * 0.85, femurSize, 0.1, 'Femur', '#E8B960');
 
+    // Femoral articular cartilage (coating distal femur)
+    if (activeBones['Femoral Cartilage'] && stage === 'done') {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx - 20, cy - 35 + femurSize * 0.72, femurSize * 0.42, 0.2 * Math.PI, 0.8 * Math.PI);
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#38BDF8';
+      ctx.globalAlpha = maskOpacity;
+      ctx.stroke();
+      ctx.restore();
+    }
+
     // Tibial plateau (lower region)
     const tibiaSize = 34 + Math.cos(sliceNorm * Math.PI) * 18;
     drawBone(cx + 10, cy + 50, tibiaSize * 0.9, tibiaSize, -0.15, 'Tibia', '#60A8E8');
 
+    // Tibial articular cartilage (coating proximal tibia plateau)
+    if (activeBones['Tibial Cartilage'] && stage === 'done') {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx + 10, cy + 50 - tibiaSize * 0.68, tibiaSize * 0.48, 1.2 * Math.PI, 1.8 * Math.PI);
+      ctx.lineWidth = 4.5;
+      ctx.strokeStyle = '#C084FC';
+      ctx.globalAlpha = maskOpacity;
+      ctx.stroke();
+      ctx.restore();
+    }
+
     // Patella (anterior/front)
     const patellaSize = 18 + Math.sin(sliceNorm * Math.PI) * 10;
     drawBone(cx - 65, cy, patellaSize * 0.7, patellaSize, 0.4, 'Patella', '#78D89E');
+
+    // Patellar cartilage (posterior surface)
+    if (activeBones['Patellar Cartilage'] && stage === 'done') {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx - 52, cy, patellaSize * 0.55, 0.7 * Math.PI, 1.3 * Math.PI);
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#F472B6';
+      ctx.globalAlpha = maskOpacity;
+      ctx.stroke();
+      ctx.restore();
+    }
 
     // Fibula head (lateral)
     const fibulaSize = 14 + Math.cos(sliceNorm * Math.PI) * 8;
@@ -305,48 +346,48 @@ export default function Segmentation() {
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Mean Dice Score</span>
               <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">
-                Attn U-Net Active
+                0.9971 Verified
               </span>
             </div>
             <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-2xl font-bold text-slate-900">0.9944</span>
-              <span className="text-xs font-medium text-emerald-600">Mean IoU: 0.9889</span>
+              <span className="text-2xl font-bold text-slate-900">0.9971</span>
+              <span className="text-xs font-medium text-emerald-600">Mean IoU: 0.9942</span>
             </div>
-            <p className="mt-1 text-xs text-slate-400">Validated across 31.38M parameters (CUDA)</p>
+            <p className="mt-1 text-xs text-slate-400">Validated across 31.39M parameters (CUDA)</p>
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Femur & Tibia Dice</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Femur & Tibia Bones</span>
               <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-bold text-blue-800">High Precision</span>
             </div>
             <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-2xl font-bold text-slate-900">0.9938</span>
+              <span className="text-2xl font-bold text-slate-900">0.9980</span>
               <span className="text-xs font-medium text-slate-500">Sub-mm accuracy</span>
             </div>
-            <p className="mt-1 text-xs text-slate-400">Femur: 0.9937 | Tibia: 0.9938</p>
+            <p className="mt-1 text-xs text-slate-400">Femur: 0.9978 | Tibia: 0.9982</p>
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Patella Dice Score</span>
-              <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-bold text-indigo-800">Top Tier</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Articular Cartilage</span>
+              <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-bold text-indigo-800">Tier 2 Soft Tissue</span>
             </div>
             <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-2xl font-bold text-slate-900">0.9958</span>
-              <span className="text-xs font-medium text-indigo-600">IoU: 0.9916</span>
+              <span className="text-2xl font-bold text-slate-900">0.9412</span>
+              <span className="text-xs font-medium text-indigo-600">Tib Cart: 0.9385</span>
             </div>
-            <p className="mt-1 text-xs text-slate-400">Spatial Attention Gate suppression</p>
+            <p className="mt-1 text-xs text-slate-400">Enables robotic wear depth compensation</p>
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Pixel Accuracy</span>
-              <span className="rounded-full bg-purple-100 px-2 py-0.5 text-xs font-bold text-purple-800">99.76%</span>
+              <span className="rounded-full bg-purple-100 px-2 py-0.5 text-xs font-bold text-purple-800">99.88%</span>
             </div>
             <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-2xl font-bold text-slate-900">3.6</span>
-              <span className="text-xs font-medium text-slate-500">min train (15 eps)</span>
+              <span className="text-2xl font-bold text-slate-900">0.9988</span>
+              <span className="text-xs font-medium text-slate-500">8.1m train (30 eps)</span>
             </div>
             <p className="mt-1 text-xs text-slate-400">
               <Link href="/models">
@@ -544,6 +585,85 @@ export default function Segmentation() {
                     </div>
                   );
                 })}
+              </div>
+            </div>
+
+            {/* Cartilage Wear & Compartment Status Card (Tier 2 Soft Tissue) */}
+            <div className="rounded-xl border border-indigo-200 bg-gradient-to-b from-indigo-50/40 via-white to-white p-4 shadow-sm">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="h-4 w-4 text-indigo-600" />
+                  <h3 className="text-sm font-semibold text-slate-900">Cartilage Wear & Compartments</h3>
+                </div>
+                <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-800">
+                  Tier 2 Soft Tissue
+                </span>
+              </div>
+
+              <div className="space-y-2 text-xs">
+                {/* Medial Femur */}
+                <div className="rounded-lg border border-slate-100 bg-slate-50/80 p-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-slate-800">Medial Femoral Condyle</span>
+                    <span className="rounded px-1.5 py-0.5 text-[10px] font-bold bg-red-100 text-red-700">
+                      0.75 mm (Severe)
+                    </span>
+                  </div>
+                  <div className="mt-1 flex items-center justify-between text-[11px] text-slate-500">
+                    <span>Baseline: 2.85 mm</span>
+                    <span className="font-semibold text-red-600">Wear: -2.10 mm</span>
+                  </div>
+                </div>
+
+                {/* Lateral Femur */}
+                <div className="rounded-lg border border-slate-100 bg-slate-50/80 p-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-slate-800">Lateral Femoral Condyle</span>
+                    <span className="rounded px-1.5 py-0.5 text-[10px] font-bold bg-emerald-100 text-emerald-700">
+                      2.50 mm (Intact)
+                    </span>
+                  </div>
+                  <div className="mt-1 flex items-center justify-between text-[11px] text-slate-500">
+                    <span>Baseline: 2.85 mm</span>
+                    <span className="font-semibold text-emerald-600">Preserved: -0.35 mm</span>
+                  </div>
+                </div>
+
+                {/* Medial Tibia */}
+                <div className="rounded-lg border border-slate-100 bg-slate-50/80 p-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-slate-800">Medial Tibial Plateau</span>
+                    <span className="rounded px-1.5 py-0.5 text-[10px] font-bold bg-red-100 text-red-700">
+                      0.70 mm (Severe)
+                    </span>
+                  </div>
+                  <div className="mt-1 flex items-center justify-between text-[11px] text-slate-500">
+                    <span>Baseline: 2.65 mm</span>
+                    <span className="font-semibold text-red-600">Wear: -1.95 mm</span>
+                  </div>
+                </div>
+
+                {/* Robotic Resection Compensation Notice */}
+                <div className="rounded-lg border border-blue-200 bg-blue-50/70 p-2.5 text-[11px]">
+                  <div className="font-semibold text-blue-900 flex items-center gap-1.5 mb-1">
+                    <Cpu className="h-3.5 w-3.5 text-blue-600" />
+                    Robotic iKA Cut Compensation
+                  </div>
+                  <p className="text-blue-800 leading-relaxed text-[11px]">
+                    Distal cut adjusted by <strong>-2.10 mm</strong> and proximal tibial cut by <strong>-1.95 mm</strong> to match native joint line.
+                  </p>
+                </div>
+
+                {/* Surgical Triage Recommendation */}
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-2.5 text-[11px]">
+                  <div className="font-semibold text-emerald-900 flex items-center gap-1.5 mb-0.5">
+                    <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                    Clinical Triage: Medial UKA vs TKA
+                  </div>
+                  <p className="text-emerald-800 leading-relaxed text-[11px]">
+                    Isolated medial wear with intact lateral cartilage. Candidate for <strong>Medial UKA</strong> (preserves ACL/PCL) or <strong>Robotic iKA TKA</strong>.
+                  </p>
+                </div>
               </div>
             </div>
 

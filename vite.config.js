@@ -157,7 +157,36 @@ function vitePluginStorageProxy() {
     }
   };
 }
-const plugins = [react(), tailwindcss(), jsxLocPlugin(), vitePluginManusRuntime(), vitePluginManusDebugCollector(), vitePluginStorageProxy()];
+function vitePluginVerifiedAssets() {
+  const assetRoots = [
+    ["/meshes/verified_oaizib/", path.join(PROJECT_ROOT, "backend", "data", "meshes", "verified_oaizib")],
+    ["/models/nnunet-3d/", path.join(PROJECT_ROOT, "training", "kneeaxis_pipeline", "outputs", "figures")],
+  ];
+  return {
+    name: "verified-oaizib-assets",
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const reqPath = (req.url || "").split("?")[0];
+        for (const [prefix, baseDir] of assetRoots) {
+          if (reqPath.startsWith(prefix)) {
+            const rel = reqPath.slice(prefix.length);
+            const target = path.resolve(baseDir, rel);
+            if (target.startsWith(path.resolve(baseDir)) && fs.existsSync(target) && fs.statSync(target).isFile()) {
+              res.setHeader(
+                "Content-Type",
+                target.endsWith(".stl") ? "model/stl" : target.endsWith(".png") ? "image/png" : "application/octet-stream"
+              );
+              fs.createReadStream(target).pipe(res);
+              return;
+            }
+          }
+        }
+        next();
+      });
+    },
+  };
+}
+const plugins = [react(), tailwindcss(), jsxLocPlugin(), vitePluginManusRuntime(), vitePluginManusDebugCollector(), vitePluginStorageProxy(), vitePluginVerifiedAssets()];
 export default defineConfig({
   plugins,
   resolve: {
@@ -176,6 +205,12 @@ export default defineConfig({
   server: {
     port: 3e3,
     strictPort: false,
+    proxy: {
+      "/api": {
+        target: "http://127.0.0.1:8000",
+        changeOrigin: true
+      }
+    },
     // Will find next available port if 3000 is busy
     host: true,
     allowedHosts: [

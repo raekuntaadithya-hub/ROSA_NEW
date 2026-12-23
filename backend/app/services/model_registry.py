@@ -14,6 +14,141 @@ class ModelRegistryService:
 
     BASE_DIR = Path(__file__).resolve().parent.parent.parent.parent
     MODELS_DIR = BASE_DIR / "models"
+    PIPELINE_OUT_DIR = BASE_DIR / "training" / "kneeaxis_pipeline" / "outputs"
+    VERIFIED_MESH_DIR = BASE_DIR / "backend" / "data" / "meshes" / "verified_oaizib"
+
+    @staticmethod
+    def _load_json_safe(path: Path) -> Dict[str, Any]:
+        if not path.exists():
+            return {}
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            return {}
+
+    @classmethod
+    def get_nnunet_3d_metadata(cls) -> Dict[str, Any]:
+        """Retrieve verified 50-epoch 3D nnU-Net v2 OAIZIB-CM cohort metrics and provenance."""
+        master = cls._load_json_safe(cls.PIPELINE_OUT_DIR / "master_verified_results.json")
+        qa_val = cls._load_json_safe(cls.PIPELINE_OUT_DIR / "mesh_qa_val24" / "mesh_qa_summary.json")
+        qa_test = cls._load_json_safe(cls.PIPELINE_OUT_DIR / "mesh_qa_test103" / "mesh_qa_summary.json")
+
+        return {
+            "model_name": "3D nnU-Net v2 (PlainConvUNet Fullres)",
+            "architecture": "6-Stage 3D Full-Resolution U-Net [32,64,128,256,320,320] with InstanceNorm3d & Deep Supervision",
+            "task": "5-Class Knee Bone & Articular Cartilage Volumetric MRI Segmentation (OAIZIB-CM 3D DESS)",
+            "dataset": "OAIZIB-CM v1.0 (Zenodo 14934086) — Subject-Clustered 380 Train / 24 Val / 103 Held-Out Test",
+            "patch_size": [64, 160, 160],
+            "batch_size": 2,
+            "target_spacing_mm": [0.7, 0.3646, 0.3646],
+            "epochs": 50,
+            "checkpoint_sha256": master.get("nnunet_checkpoint_sha256"),
+            "splits_sha256": master.get("splits_sha256"),
+            "class_names": [
+                "Background",
+                "Femur",
+                "Femoral Cartilage",
+                "Tibia",
+                "Medial Tibial Cartilage",
+                "Lateral Tibial Cartilage",
+            ],
+            "metrics": {
+                "val_24": master.get("val_24", {}).get("nnunet"),
+                "test_103": master.get("test_103", {}).get("nnunet"),
+            },
+            "mesh_qa": {
+                "val_24": qa_val.get("summary"),
+                "test_103": qa_test.get("summary"),
+            },
+            "artifacts": {
+                "generalization_chart_url": "/models/nnunet-3d/fig_val24_vs_test103_dsc.png",
+                "test_boxplot_url": "/models/nnunet-3d/fig_test103_boxplot.png",
+                "qualitative_median_url": "/models/nnunet-3d/fig_qualitative_median_test.png",
+                "qualitative_best_url": "/models/nnunet-3d/fig_qualitative_best_test.png",
+                "reconstruction_3d_url": "/models/nnunet-3d/fig_3d_mesh_reconstruction.png",
+            },
+        }
+
+    @classmethod
+    def get_verified_cohort_cases(cls) -> Dict[str, Any]:
+        """Return verified showcase OAIZIB-CM cases linking segmentation scores and STL/QA artifacts."""
+        master = cls._load_json_safe(cls.PIPELINE_OUT_DIR / "master_verified_results.json")
+        qa_val = cls._load_json_safe(cls.PIPELINE_OUT_DIR / "mesh_qa_val24" / "mesh_qa_summary.json")
+        qa_test = cls._load_json_safe(cls.PIPELINE_OUT_DIR / "mesh_qa_test103" / "mesh_qa_summary.json")
+
+        seg_lookup = {
+            c["case_id"]: {**c, "cohort": "val_24"} for c in master.get("nnunet_val_cases", [])
+        }
+        for c in master.get("nnunet_test_cases", []):
+            seg_lookup[c["case_id"]] = {**c, "cohort": "test_103"}
+
+        qa_lookup = {c["case_id"]: c for c in qa_val.get("cases", [])}
+        for c in qa_test.get("cases", []):
+            qa_lookup[c["case_id"]] = c
+
+        showcase_specs = [
+            ("oaizib_407", "Held-Out Median Test Case (n=103)"),
+            ("oaizib_446", "Held-Out Best Test Case (n=103)"),
+            ("oaizib_204", "Clean Validation Case (5/5 Raw QA Pass)"),
+            ("oaizib_034", "Validation Raw vs. LCC Comparison (15.5% Outside-LCC)"),
+        ]
+        cases_out = []
+        for cid, role in showcase_specs:
+            case_dir = cls.VERIFIED_MESH_DIR / cid
+            if not case_dir.exists():
+                continue
+            seg_info = seg_lookup.get(cid, {})
+            qa_info = qa_lookup.get(cid, {})
+            structures = []
+            for label, color in [
+                ("Femur", "#E8B960"),
+                ("Femoral Cartilage", "#38BDF8"),
+                ("Tibia", "#60A8E8"),
+                ("Medial Tibial Cartilage", "#A855F7"),
+                ("Lateral Tibial Cartilage", "#F43F5E"),
+            ]:
+                slug = label.lower().replace(" ", "_")
+                lcc_file = case_dir / f"{cid}_{slug}_lcc.stl"
+                raw_file = case_dir / f"{cid}_{slug}_raw.stl"
+                qa_s = qa_info.get("structures", {}).get(label, {})
+                seg_cls = next(
+                    (v for v in seg_info.get("per_class", {}).values() if v.get("name") == label),
+                    {},
+                )
+                structures.append({
+                    "name": label,
+                    "slug": slug,
+                    "color": color,
+                    "lcc_stl_url": f"/meshes/verified_oaizib/{cid}/{lcc_file.name}" if lcc_file.exists() else None,
+                    "raw_stl_url": f"/meshes/verified_oaizib/{cid}/{raw_file.name}" if raw_file.exists() else None,
+                    "dsc": round(seg_cls.get("dsc", 0.0), 4) if "dsc" in seg_cls else None,
+                    "hd95_mm": round(seg_cls.get("hd95_mm", 0.0), 3) if seg_cls.get("hd95_mm") is not None else None,
+                    "mesh_volume_mm3": qa_s.get("mesh_volume_mm3"),
+                    "surface_area_mm2": qa_s.get("surface_area_mm2"),
+                    "relative_volume_error_pct": qa_s.get("relative_volume_error_pct"),
+                    "outside_lcc_voxel_pct": qa_s.get("outside_lcc_voxel_pct"),
+                    "euler_characteristic": qa_s.get("euler_characteristic"),
+                    "is_watertight": qa_s.get("is_watertight"),
+                    "non_manifold_edges": qa_s.get("non_manifold_edges"),
+                    "qa_status": qa_s.get("qa_status"),
+                    "lcc_mesh_volume_mm3": qa_s.get("lcc_export", {}).get("mesh_volume_mm3") if qa_s.get("lcc_export") else None,
+                    "lcc_surface_area_mm2": qa_s.get("lcc_export", {}).get("surface_area_mm2") if qa_s.get("lcc_export") else None,
+                })
+            cases_out.append({
+                "case_id": cid,
+                "role": role,
+                "cohort": seg_info.get("cohort", "unknown"),
+                "macro_foreground_dsc": round(seg_info.get("macro_foreground_dsc", 0.0), 4) if "macro_foreground_dsc" in seg_info else None,
+                "structures": structures,
+            })
+        return {
+            "val_24_summary": master.get("val_24", {}).get("nnunet"),
+            "test_103_summary": master.get("test_103", {}).get("nnunet"),
+            "mesh_qa_val24_summary": qa_val.get("summary"),
+            "mesh_qa_test103_summary": qa_test.get("summary"),
+            "cases": cases_out,
+        }
 
     @classmethod
     def get_resnet_metadata(cls) -> Dict[str, Any]:
@@ -93,22 +228,22 @@ class ModelRegistryService:
             "architecture": "4-Level Encoder-Decoder CNN with Additive Spatial Attention Gates (AG) & Skip Connections",
             "task": "Patient-Specific Knee Bone Volumetric & Slice Segmentation",
             "weights_path": "models/attention-unet/outputs/best_model.pth",
-            "weights_size_mb": 376.8,
-            "total_parameters": metrics.get("total_parameters", 31387244),
+            "weights_size_mb": 119.8,
+            "total_parameters": metrics.get("total_parameters", 31388208),
             "input_shape": [1, 256, 256],
             "num_classes": 4,
             "class_names": ["Background", "Femur", "Tibia", "Patella"],
             "metrics": {
-                "mean_dice": metrics.get("mean_dice", 0.9944),
-                "mean_iou": metrics.get("mean_iou", 0.9889),
-                "pixel_accuracy": metrics.get("pixel_accuracy", 0.9976),
-                "best_epoch": metrics.get("best_epoch", 14),
-                "epochs": metrics.get("epochs", 15),
-                "training_time_min": metrics.get("training_time_min", 3.6),
+                "mean_dice": metrics.get("mean_dice", 0.9971),
+                "mean_iou": metrics.get("mean_iou", 0.9942),
+                "pixel_accuracy": metrics.get("pixel_accuracy", 0.9988),
+                "best_epoch": metrics.get("best_epoch", 25),
+                "epochs": metrics.get("epochs", 30),
+                "training_time_min": metrics.get("training_time_min", 8.1),
                 "per_class": metrics.get("per_class", {
-                    "Femur": {"dice": 0.9937, "iou": 0.9875},
-                    "Tibia": {"dice": 0.9938, "iou": 0.9877},
-                    "Patella": {"dice": 0.9958, "iou": 0.9916}
+                    "Femur": {"dice": 0.9978, "iou": 0.9957},
+                    "Tibia": {"dice": 0.9982, "iou": 0.9964},
+                    "Patella": {"dice": 0.9952, "iou": 0.9905}
                 })
             },
             "attention_mechanism": {
@@ -132,11 +267,18 @@ class ModelRegistryService:
         """
         resnet = cls.get_resnet_metadata()
         unet = cls.get_attention_unet_metadata()
+        nnunet = cls.get_nnunet_3d_metadata()
+        test103_dsc = (nnunet.get("metrics", {}).get("test_103") or {}).get("macro_foreground_dsc", {}).get("mean")
+        nnu_metric_str = (
+            f"Test-103 Macro DSC: {test103_dsc:.4f} (n=103)"
+            if test103_dsc is not None
+            else "3D Full-Resolution OAIZIB-CM DESS Segmentation"
+        )
 
         return {
             "system_name": "Clinical Atlas AI Model Suite",
             "clinical_application": "ROSA Knee Surgical Planning & Diagnostic Triage",
-            "models_count": 2,
+            "models_count": 3,
             "pipeline_stages": [
                 {
                     "stage": 1,
@@ -147,17 +289,17 @@ class ModelRegistryService:
                 },
                 {
                     "stage": 2,
-                    "name": "Bone Anatomy Segmentation",
-                    "model": "Attention U-Net",
-                    "key_metric": f"Mean Dice: {unet['metrics']['mean_dice']:.4f} | Mean IoU: {unet['metrics']['mean_iou']:.4f}",
-                    "output": "4-Class Anatomical Bone Mask (Femur, Tibia, Patella, Background) + Attention Gate Maps"
+                    "name": "Volumetric Knee MRI Segmentation (Verified)",
+                    "model": "3D nnU-Net v2 (50 ep)",
+                    "key_metric": nnu_metric_str,
+                    "output": "5-Class Physical-Space Mask (Femur, Femoral Cart., Tibia, Med./Lat. Tibial Cart.)"
                 },
                 {
                     "stage": 3,
                     "name": "Coordinate-Preserving 3D Reconstruction",
-                    "engine": "DICOM LPS Surface Reconstruction + Taubin Non-Shrinking Smoothing",
-                    "key_metric": "Volume Drift < 0.35% | Euler Characteristic (chi = 2) Watertight",
-                    "output": "Validated 3D STL/OBJ Bone Meshes"
+                    "engine": "Affine-Aware Marching Cubes + Trimesh Topological QA",
+                    "key_metric": "Native NIfTI Physical Coordinates (mm) + Explicit LCC Filtering",
+                    "output": "Validated 3D STL Bone & Cartilage Meshes"
                 },
                 {
                     "stage": 4,
@@ -176,6 +318,7 @@ class ModelRegistryService:
             ],
             "models": {
                 "resnet50": resnet,
-                "attention_unet": unet
+                "attention_unet": unet,
+                "nnunet_v2_3d": nnunet,
             }
         }

@@ -1,0 +1,21 @@
+To:
+The Editor-in-Chief
+Sādhanā - Academy Proceedings in Engineering Sciences
+Indian Academy of Sciences, Bengaluru, India
+
+Manuscript ID: SADH-D-26-05333
+Title: KneeAxis: An Auditable nnU-Net Pipeline for Five-Class Knee MRI Segmentation and 3D Surface Reconstruction
+
+Dear Editor,
+
+Please accept the updated revision of Manuscript SADH-D-26-05333 during our open edit window. In this version we replace preliminary internal benchmarks with complete 50-epoch evaluation across all 507 3D DESS MRI volumes in OAIZIB-CM:
+
+1. Full Patient-Split Evaluation: 50-epoch 3D full-resolution nnU-Net v2 evaluated on 24 fixed validation scans (0.8824 macro DSC, 95% CI: 0.8672-0.8965) and all 103 held-out official test scans (0.8739 macro DSC, 95% CI: 0.8668-0.8807), reporting per-structure DSC, IoU, HD95 (mm), ASSD (mm), and volume ratios.
+2. Cohort-Wide 3D Surface Audit: Independent Trimesh geometric checks extended across all 120 validation meshes and 515 held-out test meshes, reporting both unfiltered voxel-faithful QA outcomes and explicit largest-component (_lcc.stl) exports alongside observed non-manifold edges and detached femur fragments.
+3. Reproducibility Provenance: SHA-256 checksums for the locked patient split manifest and verified checkpoint_best.pth.
+
+Sincerely,
+
+T. Nihar Varma (Corresponding Author, Team G-1406)
+On behalf of N. Sanjay Krishna Reddy, P. Sanjay Varma, R. Adithya, Syed Ibrahim Mehdi, and B. Varsha
+Department of Computer Science and Engineering, Keshav Memorial Institute of Technology (KMIT), Hyderabad, India

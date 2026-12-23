@@ -17,9 +17,12 @@ class Settings(BaseSettings):
     
     # Paths
     BASE_DIR: Path = BASE_DIR
+    REPO_ROOT: Path = BASE_DIR.parent
     DATA_DIR: Path = BASE_DIR / "data"
     UPLOAD_DIR: Path = BASE_DIR / "data" / "uploads"
     MESH_DIR: Path = BASE_DIR / "data" / "meshes"
+    VERIFIED_MESH_DIR: Path = BASE_DIR / "data" / "meshes" / "verified_oaizib"
+    VERIFIED_PIPELINE_DIR: Path = BASE_DIR.parent / "training" / "kneeaxis_pipeline" / "outputs"
     
     # Database
     DATABASE_URL: str = f"sqlite:///{BASE_DIR / 'data' / 'clinical_atlas.db'}"

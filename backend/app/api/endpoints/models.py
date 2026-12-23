@@ -29,6 +29,14 @@ def get_resnet_details() -> Dict[str, Any]:
 def get_attention_unet_details() -> Dict[str, Any]:
     return ModelRegistryService.get_attention_unet_metadata()
 
+@router.get("/nnunet", summary="Retrieve verified 50-epoch 3D nnU-Net v2 OAIZIB-CM model metrics & provenance")
+def get_nnunet_details() -> Dict[str, Any]:
+    return ModelRegistryService.get_nnunet_3d_metadata()
+
+@router.get("/verified-cohort", summary="Retrieve verified OAIZIB-CM cohort 3D reconstruction cases and QA stats")
+def get_verified_cohort() -> Dict[str, Any]:
+    return ModelRegistryService.get_verified_cohort_cases()
+
 @router.post("/evaluate/triage", summary="Execute interactive inference on ResNet-50 KL grading pipeline")
 def evaluate_triage(request: TriageInferenceRequest) -> Dict[str, Any]:
     # Grade prediction heuristic aligned with trained ResNet-50 outputs

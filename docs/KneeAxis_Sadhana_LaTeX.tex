@@ -1,0 +1,204 @@
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\usepackage{times}
+
+\title{\textbf{KneeAxis: An Auditable nnU-Net Pipeline for Five-Class Knee MRI Segmentation and 3D Surface Reconstruction}}
+\author{
+  N.~Sanjay Krishna Reddy$^{1}$, P.~Sanjay Varma$^{1}$, T.~Nihar Varma$^{1*}$, \\
+  R.~Adithya$^{1}$, Syed~Ibrahim Mehdi$^{1}$, B.~Varsha$^{1}$ \\
+  \small $^{1}$Department of Computer Science and Engineering, Keshav Memorial Institute of Technology (KMIT), \\
+  \small Hyderabad, Telangana 500029, India \\
+  \small Manuscript ID: SADH-D-26-05333 $\mid$ Team G-1406 $\mid$ $^{*}$Corresponding Author: T.~Nihar Varma
+}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Precise segmentation and meshing of knee MRI data are needed to generate 3D spatial models. Voxel overlap alone can miss incorrect surface edges as well as spurious false positive elements of thin cartilage layers. KneeAxis converts five-class knee MRI volumes to STL files, evaluated on the public OAIZIB-CM dataset (507 3D water-excited DESS MRI volumes). The cohort was partitioned into a training set of 380, validation set of 24, and held-out test set of 103 volumes with no cross-patient contamination. A 3D nnU-Net v2 model was modified to run on an 8 GB CUDA graphics card and trained on 64 $\times$ 160 $\times$ 160 voxel patches. Macro foreground DSC value on validation was 0.8824 (95\% CI 0.8672--0.8965), and test DSC stayed at 0.8739 (95\% CI 0.8668--0.8807). Tibia and femur reached 0.9771 and 0.8936 DSC, alongside femoral cartilage at 0.8633 DSC (ASSD 0.47 mm, HD95 1.12 mm). Trimesh checks across 120 validation and 515 test meshes showed mean volume error below 0.65\% with zero open boundary defects, and 112/120 validation and 492/515 test raw manifold passes. Additional femur regions outside the main body averaged 8.76\% in validation and 13.58\% in test. To ensure auditability, \_lcc.stl files, raw QA reports, and SHA-256 hashes of the split and model files are archived.
+\end{abstract}
+
+\noindent\textbf{Running Title:} Auditable Knee MRI Segmentation and 3D Mesh Verification.
+
+\noindent\textbf{Keywords:} Knee MRI, 3D nnU-Net v2, articular cartilage, OAIZIB-CM, Marching Cubes, mesh quality assurance.
+
+\section{Introduction}
+Bone and cartilage segmentations of MRI scans of the knee are used in cartilage measurement \cite{yao2024cartimorph} and analysis of stresses in the knee \cite{eijking2025image}. At the moment, results of bone segmentation of the femur and tibia are good enough to create STLs using the Marching Cubes algorithm \cite{lorensen1987marching}. The quality of the surfaces of these STLs is not currently verified.
+
+During the analysis of our cohort OAIZIB-CM data, we found extra bone voxels located in either muscle or background air, far from joints. Though these extra voxels on the femur have very little effect on Dice, the HD95 measurement increases to 38.88 mm. Other artifacts were found in the 3D viewers of the reconstructed data. These artifacts consist of extra, isolated, detached bone fragments. For cartilage of thickness 1.5--3.0 mm, corner voxels create non-manifold edges in the mesh of adjacent triangles.
+
+Previous versions of the system required refactoring of the code base. Earlier versions of the 2D U-Net used synthetic pixel data overlaid on the mask to create training data. Though models trained in this manner achieved DSC values of over 0.98 on synthetic cross sections, they did not perform well on actual DESS scans and as a result were excluded from this analysis. Water excitation DESS scans are processed cleanly for each patient, and the split JSON files, summary hashes of the model weights, unfiltered STL audit files, and \_lcc.stl meshes are stored individually.
+
+\section{Background and Study Scope}
+U-Net is used most frequently to segment musculoskeletal magnetic resonance images \cite{ronneberger2015u}. The newer version nnU-Net v2 incorporates various enhancements compared to its predecessor \cite{isensee2021nnu}. These enhancements include automatic selection of patch size and resampling interval, deep supervision and z-score normalization. In CartiMorph, Yao et al. \cite{yao2024cartimorph} use OAIZIB-CM \cite{yao2025oaizib} to define five foreground knee structures including femur, tibia, and femoral, medial tibial, and lateral tibial cartilage across 507 participants of the Osteoarthritis Initiative (OAI) study \cite{nevitt2006osteoarthritis}.
+
+The Marching Cubes algorithm \cite{lorensen1987marching} can be used to generate a surface mesh composed of triangles based on voxel values. To remove some of the stepping artifacts in the mesh, Taubin's filter \cite{taubin1995curve} can be used, however this can also reduce the thickness of the cartilage. Taha and Hanbury assessed boundary outliers using HD95 and ASSD with overlap metrics \cite{taha2015metrics}. Evaluation of an entire cohort can also be performed using TotalSegmentator \cite{wasserthal2023totalsegmentator}. In single knee scans of the DESS MRI, landmarks of the hip and ankle joint are absent, therefore segmenting the knee joint is insufficient to determine the mechanical axis \cite{eijking2025image,howell2013assessment,riviere2017alignment}. KneeAxis was designed to segment the knee joint and assess the surface geometry of the resulting STL models.
+
+\section{Materials and Methods}
+\subsection{Cohort and Zero-Overlap Split Protocol}
+We employed the first version of the OAIZIB-CM dataset \cite{yao2025oaizib} which consists of 507 sagittal 3D DESS MRI volumes of the OAI \cite{nevitt2006osteoarthritis}. Each volume is of dimension 160 $\times$ 384 $\times$ 384 voxels (voxel size 0.70 $\times$ 0.3646 $\times$ 0.3646 mm$^3$). There is no repetition of subjects in the 404 volumes of the training and validation development set compared to the 103 volumes of the held-out test set.
+
+The 404 development volumes were split into 380 training and 24 validation volumes using a fixed seed of 42, keeping all 103 official test volumes aside for final evaluation. For each of these volumes, six classes are defined: background (0), femur (1), femoral cartilage (2), tibia (3), medial tibial cartilage (4), and lateral tibial cartilage (5).
+
+\subsection{Hardware-Calibrated 3D nnU-Net v2 Training and Inference}
+A 3D full-resolution nnU-Net v2 network (six-stage PlainConvUNet with widths [32, 64, 128, 256, 320, 320], InstanceNorm3d, LeakyReLU, and deep supervision) was trained on an 8 GB VRAM CUDA-capable workstation GPU (PyTorch 2.6.0+cu124). Initially, the auto-generated plan selected a patch of size 80 $\times$ 192 $\times$ 160 with batch size of 2. PyTorch reserved 8.55 GB of VRAM of the workstation GPU, of which 5.79 GB was peak allocated during Epoch 0, and thereafter exited with out-of-memory errors once data workers ran. This was resolved by reducing the patch size to 64 $\times$ 160 $\times$ 160 with batch size of 2, lowering peak allocated VRAM to 4.00 GB (5.95 GB reserved) so two workers could perform augmentation on a 16 GB host memory workstation.
+
+During optimization, 50 epochs were used with 250 batches per epoch, amounting to approximately 160--175 seconds per epoch. Nesterov SGD, with a start learning rate of 0.01 and momentum of 0.99 with a polynomial schedule, was used in conjunction with Dice and cross entropy losses to perform segmentation on z-score normalized MRIs. Dense softmax probability archives written during multi-process evaluation exceeded available host RAM, and therefore final evaluation was performed sequentially on 24 validation scans (duration 36.3 seconds per scan) and 103 test scans (duration 34.8 seconds per scan) using checkpoint\_best.pth with a sliding tile step size of 0.5, Gaussian weighting, and mirror TTA.
+
+\begin{table}[htbp]
+\centering
+\caption{Verified Data, Hardware Configuration, and Cryptographic Provenance Summary}
+\scriptsize
+\begin{tabular}{lp{10.6cm}}
+\toprule
+Pipeline Parameter & Verified Configuration / Digest \\
+\midrule
+Dataset \& Acquisition & OAIZIB-CM v1.0 (Zenodo 14934086), 3D WE DESS MRI, 160$\times$384$\times$384 (RAS) \\
+Subject-Clustered Split & 380 Train / 24 Val / 103 Official Held-Out Test (0 overlap, seed=42) \\
+Split Manifest SHA-256 & {\fontsize{6.6}{8}\selectfont\texttt{8fa83ded9c90442a640f390bc80157bd0758047843a02c92c08a2db209ed06a4}} \\
+Architecture \& Plan & 3D fullres PlainConvUNet [32,64,128,256,320,320], 64$\times$160$\times$160 patch, batch=2 \\
+Training Hardware & 8 GB VRAM CUDA GPU (PyTorch 2.6.0+cu124), 50 epochs, SGD Nesterov \\
+Checkpoint SHA-256 & {\fontsize{6.6}{8}\selectfont\texttt{071001a8df4948b85a2b79d5d7583d6205768b4ba8dbabb4b821f14c58a79867}} \\
+Sequential Inference & Val-24: 14.52 min (36.3 s/vol) $\mid$ Test-103: 59.71 min (34.8 s/vol) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Volumetric and Boundary Evaluation}
+Predictions at native resolution were scored using 3D DSC, Jaccard IoU, volume ratio, HD95 (mm), and ASSD (mm) using voxel spacing and cKDTree queries \cite{taha2015metrics}. To summarize uncertainty in the cohort, we generated 10,000 bootstrap samples to calculate 95\% confidence intervals (seed 42).
+
+\subsection{Affine-Aware Meshing and Independent Trimesh QA}
+To mesh multi-label volumes, each class was extracted separately and meshed using scikit-image Marching Cubes \cite{lorensen1987marching}. Each class was padded with one zero voxel on all six sides so border anatomy forms closed shells. Vertices of the mesh were shifted back and transformed using the 4 $\times$ 4 affine transformation matrix found in each NIfTI header to represent spatial coordinates in millimeters, reversing triangle winding if the determinant of the affine transformation was negative.
+
+The binary STLs were merged using Trimesh merge\_vertices() to eliminate duplicate vertices. The resulting meshes were checked for strict 2-manifoldness (no boundary loops and no non-manifold edges), Euler characteristic, physical bounding box (deviation from voxel box less than or equal to 0.50 mm), and relative difference in volume between voxel representation and mesh representation ($\Delta$V). The primary checks retain all predicted foreground voxels without pruning, and the percentage of voxels outside the 6-connected largest component (outside-LCC \%) is reported. Main-component meshes are exported separately with the file suffix \_lcc.stl alongside the raw STL models to enable visual inspection (Figure 1).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{Figure1_Pipeline.png}
+\caption{End-to-end KneeAxis architecture linking OAIZIB-CM MRI preprocessing, 50-epoch 3D nnU-Net v2 prediction, affine-preserving Marching Cubes, and Trimesh QA.}
+\end{figure}
+
+\section{Experimental Results}
+\subsection{Full-Volume Segmentation Performance on Val-24 and Test-103}
+Training patch EMA pseudo-Dice rose from 0.2574 at Epoch 0 to 0.8533 at Epoch 49 (val\_loss = -0.7168). In full 3D testing (Table 2), the best checkpoint of the model, when evaluated on the 24 validation scans, achieved a macro DSC of 0.8824 (95\% CI: 0.8672--0.8965, std: 0.0375) and when evaluated on the 103 test scans reached 0.8739 (95\% CI: 0.8668--0.8807, std: 0.0361), decreasing by 0.0085.
+
+\begin{table}[htbp]
+\centering
+\caption{Per-Structure 3D Full-Volume Evaluation on Validation ($n=24$) and Held-Out Test ($n=103$)}
+\scriptsize
+\begin{tabular}{lcccccc}
+\toprule
+Anatomical Structure & Val-24 DSC (95\% CI) & Test-103 DSC (95\% CI) & Test IoU & Test HD95 & Test ASSD & Vol. Ratio \\
+\midrule
+Femur & 0.9253 (0.8848--0.9577) & 0.8936 (0.8720--0.9145) & 0.8245 & 38.88 & 7.19 & 1.228 \\
+Femoral Cartilage & 0.8682 (0.8566--0.8798) & 0.8633 (0.8574--0.8689) & 0.7607 & 1.12 & 0.47 & 1.018 \\
+Tibia & 0.9780 (0.9739--0.9813) & 0.9771 (0.9753--0.9787) & 0.9553 & 17.03 & 2.91 & 1.007 \\
+Medial Tibial Cartilage & 0.8005 (0.7788--0.8206) & 0.8067 (0.7949--0.8180) & 0.6802 & 12.54 & 1.99 & 1.045 \\
+Lateral Tibial Cartilage & 0.8399 (0.8193--0.8591) & 0.8286 (0.8166--0.8398) & 0.7115 & 9.20 & 1.46 & 1.098 \\
+\midrule
+\textbf{Macro Foreground Mean} & \textbf{0.8824 (0.8672--0.8965)} & \textbf{0.8739 (0.8668--0.8807)} & \textbf{---} & \textbf{---} & \textbf{---} & \textbf{---} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{fig_val24_vs_test103_dsc.png}
+\caption{Generalization comparison between the 24-case validation split and 103-case held-out test set (means with 95\% bootstrap CIs).}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{fig_test103_boxplot.png}
+\caption{Case-level 3D DSC distributions across all 103 held-out OAIZIB-CM test scans.}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{fig_qualitative_median_test.png}
+\caption{Sagittal DESS MRI overlay and disagreement map on the median held-out test volume (oaizib\_407, macro DSC = 0.8770).}
+\end{figure}
+
+Results for each class in the Test-103 subset appear in Figures 2 and 3. Average DSC values for tibia, femur, and femoral cartilage, respectively, were 0.9771, 0.8936, and 0.8633 (with femoral cartilage HD95 of 1.12 mm and ASSD of 0.47 mm). Medial and lateral tibial cartilage had DSC values of 0.8067 and 0.8286 respectively, with average volumes of 1.045 and 1.098 times the reference volumes. Inter-case macro DSC values ranged from 0.7442 (oaizib\_476) to 0.9366 (oaizib\_446) with a median value of 0.8770 achieved by oaizib\_407, as shown in Figure 4.
+
+The average raw HD95 for the femur was 38.88 mm, while that for Val-24 was 27.17 mm. This average was elevated because disconnected bone fragments appeared away from the distal femoral shaft.
+
+\subsection{Cohort-Wide 3D Surface QA and Representative Reconstructions}
+All 120 validation and 515 test STL surfaces were evaluated using the Trimesh library (Table 3). Maximum bounding difference between any STL mesh and its MRI voxel header box stayed within 0.35 mm (within the 0.50 mm tolerance limit), with zero open holes in the meshes. Average voxel-to-mesh volume error $\Delta$V was 0.0218\% for femur, 0.0236\% for tibia, and at most 0.58\% for tibial cartilage.
+
+\begin{table}[htbp]
+\centering
+\caption{Cohort-Wide Independent Trimesh QA Summary Across Val-24 (120 Surfaces) and Test-103 (515 Surfaces)}
+\scriptsize
+\begin{tabular}{lcccccc}
+\toprule
+Structure & Val-24 Pass & Test-103 Pass & Test Mean $\Delta V$ & Test Max $\Delta V$ & Val Out-LCC & Test Out-LCC \\
+\midrule
+Femur & 23/24 (95.8\%) & 94/103 (91.3\%) & 0.0218\% & 0.1108\% & 8.76\% & 13.58\% \\
+Femoral Cartilage & 20/24 (83.3\%) & 94/103 (91.3\%) & 0.1962\% & 0.3028\% & 0.19\% & 0.20\% \\
+Tibia & 24/24 (100.0\%) & 103/103 (100.0\%) & 0.0236\% & 0.0572\% & 0.78\% & 0.97\% \\
+Medial Tibial Cartilage & 24/24 (100.0\%) & 100/103 (97.1\%) & 0.5758\% & 1.3059\% & 2.98\% & 2.64\% \\
+Lateral Tibial Cartilage & 21/24 (87.5\%) & 101/103 (98.1\%) & 0.4193\% & 0.8400\% & 3.03\% & 3.55\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Raw vs. Largest-Component (LCC) Mesh Audit for Test Case oaizib\_407 and Val Case oaizib\_034}
+\scriptsize
+\begin{tabular}{llccccc}
+\toprule
+Case & Structure & Raw/LCC Vol (cm$^3$) & Raw Area (mm$^2$) & Out-LCC & Non-Manifold & Raw QA \\
+\midrule
+oaizib\_407 (Test Med.) & Femur & 156.18 / 154.76 & 25736.4 & 0.96\% & 0 & PASS \\
+oaizib\_407 (Test Med.) & Femoral Cartilage & 11.95 / 11.94 & 11610.4 & 0.13\% & 0 & PASS \\
+oaizib\_407 (Test Med.) & Tibia & 108.85 / 107.71 & 16811.9 & 1.06\% & 0 & PASS \\
+oaizib\_407 (Test Med.) & Medial Tibial Cartilage & 1.70 / 1.70 & 2402.3 & 0.01\% & 0 & PASS \\
+oaizib\_407 (Test Med.) & Lateral Tibial Cartilage & 2.39 / 2.38 & 2400.5 & 0.24\% & 0 & PASS \\
+oaizib\_034 (Val) & Femur & 208.37 / 176.30 & 51405.4 & 15.49\% & 0 & PASS \\
+oaizib\_034 (Val) & Femoral Cartilage & 14.24 / 14.22 & 13307.6 & 0.15\% & 6 & FAIL \\
+oaizib\_034 (Val) & Tibia & 121.29 / 120.75 & 17737.1 & 0.45\% & 0 & PASS \\
+oaizib\_034 (Val) & Medial Tibial Cartilage & 2.33 / 2.20 & 3345.0 & 5.89\% & 0 & PASS \\
+oaizib\_034 (Val) & Lateral Tibial Cartilage & 2.51 / 2.51 & 2712.4 & 0.00\% & 0 & PASS \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{fig_3d_mesh_reconstruction.png}
+\caption{Physical-space 3D reconstructions comparing (a) oaizib\_034 raw STL retaining 15.49\% detached femur fragments, (b) oaizib\_034 after explicit LCC filtering, and (c) held-out median test case oaizib\_407 (0.8770 macro DSC).}
+\end{figure}
+
+For topology auditing, a 2-manifold check was conducted on 120 validation surfaces and 515 test surfaces. Of the 120 validation surfaces, 112 passed the check. Of the 515 test surfaces, 492 passed the check. Of the 8 validation failures, there were 3--18 non-manifold edges. Of the 23 test failures, there were 3--87 non-manifold edges. All failures had zero holes. On average, 8.76\% of the femur volume fell outside the largest connected component of the validation cases, with the maximum being 47.45\% in case oaizib\_313. For test cases, on average 13.58\% of femur voxels fell outside the largest connected component. Of the 5 manifold checks conducted on case oaizib\_407, all passed. Explicit filtering of case oaizib\_034 removed 15.49\% of the stray femur debris (Table 4, Figure 5).
+
+\section{Discussion and Limitations}
+In order to train the full-resolution model on the GPU (with 8 GB of VRAM), we reduced the patch size of 3D nnU-Net to 64 $\times$ 160 $\times$ 160. Generalizability on the held-out set reached 0.8739 macro DSC and ASSD of femoral cartilage reached 0.47 mm over 50 epochs of training. The 24-volume validation set achieved accuracy comparable to the held-out set of Test-103 within 0.0085 DSC.
+
+Soft tissue and air voxels outside the bone surface inflate femoral HD95 values toward 39 mm despite a femur DSC of 0.8936. Before removing non-LCC femur debris to write \_lcc.stl files, the original QA values are stored by KneeAxis.
+
+From the 635 surface models, 4.9\% (8 in the validation set and 23 in the test set) had non-manifold edges at corner voxels of the 3D cartilage and fragmented bone regions. No open hole defects were present in those surface models. Prior to FEA meshing, voxel manifold correction should be implemented to eliminate non-manifold edges. As centers of the hip and ankle are not contained in the DESS scans of the knee, KneeAxis has focus on segmentation and quality assurance of the STL model of the knee surface \cite{eijking2025image,howell2013assessment,riviere2017alignment}.
+
+\section{Conclusion}
+Evaluated on the sealed OAIZIB-CM dataset (380 train, 24 validation, 103 test), validation and test macro DSC reached 0.8824 and 0.8739, and the average volume of changes stayed less than or equal to 0.58\% with zero open void areas in the mesh models. Based on the 3D model generation process used in this study (50-epoch 3D nnU-Net v2, Marching Cubes, Trimesh QA and SHA-256 hash validation), 604 of the 635 models had valid 2-manifolds.
+
+\section*{Declarations}
+\begin{itemize}
+\item \textbf{Funding:} No external funding was received. Research was conducted within Keshav Memorial Institute of Technology.
+\item \textbf{Competing Interests:} None of the authors have conflicts of interest related to this work.
+\item \textbf{Ethics Approval:} Ethics approval was not required since analysis was conducted on publicly available, anonymized data using OAIZIB-CM v1.0.
+\item \textbf{Data and Code Availability:} Scan data for OAIZIB-CM v1.0 is available on Zenodo (\url{https://doi.org/10.5281/zenodo.14934086}). Also available on the repository are patient assignment files and the code for Trimesh QA.
+\item \textbf{Authors' Contributions:} The neural network was trained by N.~Sanjay Krishna Reddy and P.~Sanjay Varma. Additional code and validation methods were developed by T.~Nihar Varma, R.~Adithya and Syed~Ibrahim Mehdi. B.~Varsha provided overall project supervision.
+\end{itemize}
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+\end{document}

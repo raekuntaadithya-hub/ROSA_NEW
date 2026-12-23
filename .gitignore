@@ -127,4 +127,24 @@ ENV/
 # Manus version file (auto-generated, not part of source)
 client/public/__manus__/version.json
 .project-config.json
+.manus-logs/
+
+# LaTeX build artifacts & PDF extraction scratch images
+docs/*.aux
+docs/*.bbl
+docs/*.blg
+docs/*.out
+docs/extracted_p*.png
+
+# Redundant root outputs duplicate (canonical files live in models/attention-unet/outputs/)
+/outputs/
+
+# Large raw datasets, duplicate checkpoints & heavyweight archive STLs (>100MB/GBs)
+training/attention_unet_segmentation/V*/
+training/attention_unet_segmentation/images/
+training/attention_unet_segmentation/masks/
+training/attention_unet_segmentation/outputs/best_model.pth
+training/gpu_training_bundle/dataset/
+training/gpu_training_bundle/outputs/
+training/kneeaxis_pipeline/outputs/mesh_qa_*/stl_exports/
 

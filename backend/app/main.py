@@ -87,7 +87,7 @@ from fastapi.staticfiles import StaticFiles
 import os
 from pathlib import Path
 
-# Mount models assets if available
+# Mount models and verified OAIZIB-CM assets if available
 models_dir = Path(__file__).resolve().parent.parent.parent / "models"
 if models_dir.exists():
     resnet_out = models_dir / "resnet" / "outputs"
@@ -96,6 +96,12 @@ if models_dir.exists():
         app.mount("/models/resnet", StaticFiles(directory=str(resnet_out)), name="resnet_models")
     if unet_out.exists():
         app.mount("/models/attention-unet", StaticFiles(directory=str(unet_out)), name="unet_models")
+
+nnunet_figs = settings.VERIFIED_PIPELINE_DIR / "figures"
+if nnunet_figs.exists():
+    app.mount("/models/nnunet-3d", StaticFiles(directory=str(nnunet_figs)), name="nnunet_3d_figs")
+if settings.VERIFIED_MESH_DIR.exists():
+    app.mount("/meshes/verified_oaizib", StaticFiles(directory=str(settings.VERIFIED_MESH_DIR)), name="verified_oaizib_meshes")
 
 # Include API v1 Router
 app.include_router(api_router, prefix=settings.API_V1_STR)

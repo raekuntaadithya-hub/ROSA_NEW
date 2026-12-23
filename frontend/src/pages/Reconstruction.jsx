@@ -1,8 +1,11 @@
 import AppLayout from '@/layouts/AppLayout';
 import KneeViewer from '@/components/3d/KneeViewer';
+import VerifiedSTLViewer from '@/components/3d/VerifiedSTLViewer';
 import { mockPatients } from '@/data/mockPatients';
 import { mockReconstructions, mockMeasurements } from '@/data/mockData';
+import verifiedNnUNetData from '@/data/verifiedNnUNetData.json';
 import { usePatientStore, useViewerStore } from '@/store/useAppStore';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'wouter';
 import {
   Box,
@@ -45,7 +48,52 @@ export default function Reconstruction() {
     setSelectedBone,
   } = useViewerStore();
 
+  const [viewerMode, setViewerMode] = useState('verified'); // 'verified' | 'legacy'
+  const [cohortData, setCohortData] = useState(verifiedNnUNetData?.cohort || { cases: [] });
+  const [verifiedCaseId, setVerifiedCaseId] = useState('oaizib_407');
+  const [meshVariant, setMeshVariant] = useState('lcc'); // 'lcc' | 'raw'
+  const [verifiedVisibility, setVerifiedVisibility] = useState({
+    femur: true,
+    femoral_cartilage: true,
+    tibia: true,
+    medial_tibial_cartilage: true,
+    lateral_tibial_cartilage: true,
+  });
+  const [selectedVerifiedStruct, setSelectedVerifiedStruct] = useState(null);
+
+  useEffect(() => {
+    fetch('/api/v1/mesh/oaizib/cases')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.cases?.length) setCohortData(d);
+      })
+      .catch(() => {});
+  }, []);
+
+  const verifiedCase = useMemo(
+    () => cohortData?.cases?.find((c) => c.case_id === verifiedCaseId) || cohortData?.cases?.[0],
+    [cohortData, verifiedCaseId]
+  );
+
+  const selectedVerifiedData = useMemo(
+    () => verifiedCase?.structures?.find((s) => s.name === selectedVerifiedStruct) || verifiedCase?.structures?.[0],
+    [verifiedCase, selectedVerifiedStruct]
+  );
+
   const handleExportMesh = (format) => {
+    if (viewerMode === 'verified' && selectedVerifiedData) {
+      const url = meshVariant === 'raw' ? selectedVerifiedData.raw_stl_url : selectedVerifiedData.lcc_stl_url;
+      if (url) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${verifiedCase.case_id}_${selectedVerifiedData.slug}_${meshVariant}.stl`;
+        a.click();
+        toast.success(`Downloading Verified STL (${selectedVerifiedData.name})`, {
+          description: `${verifiedCase.case_id} (${meshVariant.toUpperCase()}) in physical MRI mm space.`,
+        });
+        return;
+      }
+    }
     toast.success(`Exporting 3D Mesh (${format})`, {
       description: `Patient ${patient.name} (${patient.id}) knee model exported with anatomical landmarks.`,
     });
@@ -71,18 +119,54 @@ export default function Reconstruction() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
-            <select
-              value={currentPatientId}
-              onChange={(e) => setSelectedPatient(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm focus:border-blue-500 focus:outline-none"
-            >
-              {mockPatients.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.id} — {p.name} ({p.kneeSide} Knee)
-                </option>
-              ))}
-            </select>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs font-semibold">
+              <button
+                onClick={() => setViewerMode('verified')}
+                className={`rounded-md px-3 py-1.5 transition-colors cursor-pointer ${
+                  viewerMode === 'verified' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Verified 3D nnU-Net v2 (OAIZIB-CM)
+              </button>
+              <button
+                onClick={() => setViewerMode('legacy')}
+                className={`rounded-md px-3 py-1.5 transition-colors cursor-pointer ${
+                  viewerMode === 'legacy' ? 'bg-slate-800 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Surgical Planning Demo
+              </button>
+            </div>
+
+            {viewerMode === 'verified' ? (
+              <select
+                value={verifiedCaseId}
+                onChange={(e) => {
+                  setVerifiedCaseId(e.target.value);
+                  setSelectedVerifiedStruct(null);
+                }}
+                className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm focus:border-blue-500 focus:outline-none"
+              >
+                {(cohortData?.cases || []).map((c) => (
+                  <option key={c.case_id} value={c.case_id}>
+                    {c.case_id} — {c.role} ({c.macro_foreground_dsc ? `DSC ${c.macro_foreground_dsc}` : c.cohort})
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <select
+                value={currentPatientId}
+                onChange={(e) => setSelectedPatient(e.target.value)}
+                className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm focus:border-blue-500 focus:outline-none"
+              >
+                {mockPatients.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.id} — {p.name} ({p.kneeSide} Knee)
+                  </option>
+                ))}
+              </select>
+            )}
 
             <div className="flex items-center gap-1">
               <button
@@ -92,16 +176,192 @@ export default function Reconstruction() {
                 <Download className="h-4 w-4" />
                 Export STL
               </button>
-              <button
-                onClick={() => handleExportMesh('GLTF')}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 shadow-sm transition-colors cursor-pointer"
-              >
-                <Download className="h-4 w-4" />
-                GLTF
-              </button>
             </div>
           </div>
         </div>
+
+        {/* Verified OAIZIB-CM Mode Banner + Live STL Canvas */}
+        {viewerMode === 'verified' && verifiedCase ? (
+          <>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 rounded-xl border border-blue-200 bg-blue-50/30 p-4 shadow-sm text-xs">
+              <div>
+                <span className="text-slate-500 block">Active Case</span>
+                <span className="font-bold text-slate-900">{verifiedCase.case_id} ({verifiedCase.cohort})</span>
+              </div>
+              <div>
+                <span className="text-slate-500 block">Macro 3D DSC</span>
+                <span className="font-bold text-blue-700">{verifiedCase.macro_foreground_dsc ?? '—'}</span>
+              </div>
+              <div>
+                <span className="text-slate-500 block">Extraction Pipeline</span>
+                <span className="font-semibold text-slate-800">1-Pad Marching Cubes (mm)</span>
+              </div>
+              <div>
+                <span className="text-slate-500 block">Topology Mode</span>
+                <span className="font-semibold text-emerald-700">
+                  {meshVariant === 'lcc' ? 'Explicit LCC-Cleaned' : 'Raw Conservative (No Pruning)'}
+                </span>
+              </div>
+              <div>
+                <span className="text-slate-500 block">Selected Structure</span>
+                <span className="font-semibold text-slate-800">{selectedVerifiedData?.name || 'Femur'}</span>
+              </div>
+              <div>
+                <span className="text-slate-500 block">QA Audit Status</span>
+                <span className={`font-bold ${selectedVerifiedData?.qa_status === 'FAIL' ? 'text-amber-600' : 'text-emerald-600'}`}>
+                  {selectedVerifiedData?.qa_status || 'AUDITED'}
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+              <div className="lg:col-span-8 space-y-4">
+                <VerifiedSTLViewer
+                  structures={verifiedCase.structures}
+                  variant={meshVariant}
+                  visibility={verifiedVisibility}
+                  opacity={opacity}
+                  wireframe={wireframe}
+                  selectedStructure={selectedVerifiedStruct}
+                  onSelectStructure={setSelectedVerifiedStruct}
+                />
+
+                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                  <div className="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
+                    <div className="flex items-center gap-2">
+                      <Box className="h-4 w-4 text-blue-600" />
+                      <h3 className="text-sm font-semibold text-slate-900">
+                        {selectedVerifiedData?.name} — Real Physical-Space Trimesh QA Metrics
+                      </h3>
+                    </div>
+                    <span className="text-xs font-mono text-slate-500">
+                      {meshVariant === 'lcc' ? 'LCC Export' : 'Raw Conservative Export'}
+                    </span>
+                  </div>
+                  {selectedVerifiedData && (
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
+                      <div className="rounded-lg bg-slate-50 p-2.5">
+                        <span className="text-slate-400 block">Mesh Volume</span>
+                        <span className="text-sm font-bold text-slate-900">
+                          {(((meshVariant === 'lcc' && selectedVerifiedData.lcc_mesh_volume_mm3) ? selectedVerifiedData.lcc_mesh_volume_mm3 : selectedVerifiedData.mesh_volume_mm3 || 0) / 1000).toFixed(2)} cm³
+                        </span>
+                      </div>
+                      <div className="rounded-lg bg-slate-50 p-2.5">
+                        <span className="text-slate-400 block">Surface Area</span>
+                        <span className="text-sm font-bold text-slate-900">
+                          {((meshVariant === 'lcc' && selectedVerifiedData.lcc_surface_area_mm2) ? selectedVerifiedData.lcc_surface_area_mm2 : selectedVerifiedData.surface_area_mm2 || 0).toLocaleString()} mm²
+                        </span>
+                      </div>
+                      <div className="rounded-lg bg-slate-50 p-2.5">
+                        <span className="text-slate-400 block">3D Dice (DSC)</span>
+                        <span className="text-sm font-bold text-blue-700">
+                          {selectedVerifiedData.dsc ?? '—'}
+                        </span>
+                      </div>
+                      <div className="rounded-lg bg-slate-50 p-2.5">
+                        <span className="text-slate-400 block">Outside LCC %</span>
+                        <span className={`text-sm font-bold ${(selectedVerifiedData.outside_lcc_voxel_pct || 0) > 5 ? 'text-amber-600' : 'text-emerald-700'}`}>
+                          {selectedVerifiedData.outside_lcc_voxel_pct ?? '—'}%
+                        </span>
+                      </div>
+                      <div className="rounded-lg bg-slate-50 p-2.5">
+                        <span className="text-slate-400 block">Raw ΔV / Non-Manifold</span>
+                        <span className="text-sm font-bold text-slate-900">
+                          {selectedVerifiedData.relative_volume_error_pct ?? '—'}% / {selectedVerifiedData.non_manifold_edges ?? '—'}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="lg:col-span-4 space-y-4">
+                <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
+                  <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                    <Sliders className="h-4 w-4 text-blue-600" />
+                    Mesh Filter & Layer Controls
+                  </h3>
+                  <div className="grid grid-cols-2 gap-2 text-xs">
+                    <button
+                      onClick={() => setMeshVariant('lcc')}
+                      className={`rounded-lg border px-2.5 py-2 font-semibold cursor-pointer ${
+                        meshVariant === 'lcc' ? 'border-emerald-600 bg-emerald-50 text-emerald-800' : 'border-slate-200 text-slate-600'
+                      }`}
+                    >
+                      LCC-Cleaned STL
+                    </button>
+                    <button
+                      onClick={() => setMeshVariant('raw')}
+                      className={`rounded-lg border px-2.5 py-2 font-semibold cursor-pointer ${
+                        meshVariant === 'raw' ? 'border-amber-600 bg-amber-50 text-amber-800' : 'border-slate-200 text-slate-600'
+                      }`}
+                    >
+                      Raw Unfiltered STL
+                    </button>
+                  </div>
+
+                  <div className="space-y-2 pt-1">
+                    {verifiedCase.structures.map((s) => (
+                      <div
+                        key={s.slug}
+                        onClick={() => setSelectedVerifiedStruct(s.name)}
+                        className={`flex items-center justify-between rounded-lg p-2 text-xs cursor-pointer border ${
+                          selectedVerifiedData?.name === s.name ? 'border-blue-500 bg-blue-50/50' : 'border-transparent bg-slate-50'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="h-3 w-3 rounded-full" style={{ backgroundColor: s.color }} />
+                          <div>
+                            <span className="font-semibold text-slate-800 block">{s.name}</span>
+                            <span className="text-[11px] text-slate-500">
+                              DSC {s.dsc ?? '—'} • Out-LCC {s.outside_lcc_voxel_pct ?? '—'}%
+                            </span>
+                          </div>
+                        </div>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setVerifiedVisibility((prev) => ({ ...prev, [s.slug]: !(prev[s.slug] ?? true) }));
+                          }}
+                          className="p-1 text-slate-500 hover:text-slate-800 cursor-pointer"
+                        >
+                          {(verifiedVisibility[s.slug] ?? true) ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4 text-slate-300" />}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="pt-2 space-y-1.5">
+                    <div className="flex justify-between text-xs">
+                      <span className="font-medium text-slate-600">Model Opacity</span>
+                      <span className="font-mono text-slate-700">{Math.round(opacity * 100)}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0.15}
+                      max={1.0}
+                      step={0.05}
+                      value={opacity}
+                      onChange={(e) => setOpacity(Number(e.target.value))}
+                      className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
+                    <span className="font-medium text-slate-700">Wireframe Mesh View</span>
+                    <input
+                      type="checkbox"
+                      checked={wireframe}
+                      onChange={(e) => setWireframe(e.target.checked)}
+                      className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </>
+        ) : (
+          <>
 
         {/* 3D Reconstruction Specs Banner */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6 rounded-xl border border-slate-200 bg-white p-4 shadow-sm text-xs">
@@ -361,6 +621,8 @@ export default function Reconstruction() {
             </Link>
           </div>
         </div>
+          </>
+        )}
       </div>
     </AppLayout>
   );

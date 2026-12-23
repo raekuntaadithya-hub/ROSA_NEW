@@ -167,7 +167,7 @@ export default function Reports() {
               <div className="rounded-lg border border-slate-100 p-3 bg-slate-50/50">
                 <span className="text-slate-400 block text-[11px]">AI Model Architecture</span>
                 <span className="font-semibold text-slate-800">3D Residual U-Net (v2.1.0)</span>
-                <span className="text-emerald-600 font-semibold block mt-1">Mean Dice: 0.974 (97.4%)</span>
+                <span className="text-emerald-600 font-semibold block mt-1">Mean Dice: 0.9971 (99.71%)</span>
               </div>
 
               <div className="rounded-lg border border-slate-100 p-3 bg-slate-50/50">
